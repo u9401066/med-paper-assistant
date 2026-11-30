@@ -101,6 +101,8 @@ Phase 0–11 加上 6.5 是 13 個主線 checkpoints；Phase 2.1 是文獻與來
 
 ### 5 — 分節寫作、逐節校正
 
+研究流程圖由 Agent 建立原生模型，作者可在 VS Code 排版。登錄資產時使用作者儲存版本的 PNG 快照；變更人數或箭頭後重新擷取並審圖。見[流程圖操作指南](diagram-canvas.md)。
+
 **你會得到**：完整稿件、圖表、資料 provenance、asset review receipts 與 section approvals。
 
 - **真正擋關**：五個核心 sections 存在；圖表／統計 claim 有資料來源；必需圖表已登記、放入正確 section、可匯出且 caption 經 review；每節有 recorded approval。

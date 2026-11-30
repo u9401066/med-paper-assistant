@@ -1,3 +1,4 @@
+import { openCanvasCommand, openDiagramCanvas } from './diagramCanvas';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -120,6 +121,7 @@ export async function activate(context: vscode.ExtensionContext) {
             });
         }),
         vscode.commands.registerCommand('mdpaper.setupWorkspace', () => setupWorkspace(context)),
+        vscode.commands.registerCommand(openCanvasCommand, openDiagramCanvas),
         vscode.commands.registerCommand('mdpaper.openLlmWikiGuide', async () => {
             await openWorkspaceOrBundledDocument(context, LLM_WIKI_GUIDE_RELATIVE_PATH);
         }),
@@ -465,6 +467,7 @@ async function runWithTools(
     options?: {
         maxRounds?: number;
         promptOverride?: string;
+        onToolText?: (text: string) => void;
     },
 ): Promise<void> {
     const maxRounds = options?.maxRounds ?? 5;
@@ -521,7 +524,9 @@ async function runWithTools(
 
                 // Extract text from tool result
                 const texts = result.content.filter((p): p is vscode.LanguageModelTextPart => p instanceof vscode.LanguageModelTextPart).map(p => p.value);
-                toolResults.push(new vscode.LanguageModelToolResultPart(call.callId, [new vscode.LanguageModelTextPart(texts.join('\n'))]));
+                const text = texts.join('\n');
+                options?.onToolText?.(text);
+                toolResults.push(new vscode.LanguageModelToolResultPart(call.callId, [new vscode.LanguageModelTextPart(text)]));
             } catch (err) {
                 toolResults.push(
                     new vscode.LanguageModelToolResultPart(call.callId, [
@@ -571,7 +576,7 @@ const TOOL_FILTERS: Record<string, (t: vscode.LanguageModelToolInformation) => b
     format: t => /template|document|export|docx|section|insert/i.test(t.name + ' ' + t.description),
     analysis: t => /analy|statistic|plot|table|dataset|figure/i.test(t.name + ' ' + t.description),
     strategy: t => /search|strategy|query|mesh/i.test(t.name + ' ' + t.description),
-    drawio: t => /diagram|drawio|draw|figure/i.test(t.name + ' ' + t.description),
+    drawio: t => /diagram|drawio|draw|figure|project_action|analysis_action|workspace_state_action/i.test(t.name + ' ' + t.description),
     autopaper: t =>
         /project|workspace|exploration|search|reference|citation|concept|novelty|draft|write|section|word|analysis|statistic|table|figure|diagram|review|pipeline|approve|rewrite|pause|resume|format|export|document|sync/i.test(
             t.name + ' ' + t.description,
@@ -591,7 +596,7 @@ function registerChatParticipant(context: vscode.ExtensionContext): vscode.Dispo
         ) => {
             // Commands that use the tool-calling loop
             const toolCommand = request.command;
-            if (toolCommand && toolCommand in TOOL_FILTERS) {
+            if (toolCommand && toolCommand !== 'autopaper' && toolCommand in TOOL_FILTERS) {
                 const icons: Record<string, string> = {
                     search: '🔍',
                     draft: '✍️',
@@ -603,7 +608,23 @@ function registerChatParticipant(context: vscode.ExtensionContext): vscode.Dispo
                     drawio: '📐',
                 };
                 stream.markdown(`${icons[toolCommand] || '🔧'} **正在使用 MCP 工具處理您的請求…**\n\n`);
-                await runWithTools(request, stream, token, TOOL_FILTERS[toolCommand]);
+                let createdCanvas: string | undefined;
+                const options = toolCommand === 'drawio' ? {
+                    maxRounds: 8,
+                    onToolText: (text: string) => {
+                        const match = /^✅ Canvas created: (.+\.drawio)$/m.exec(text);
+                        if (match) { createdCanvas = match[1]; }
+                    },
+                    promptOverride: [
+                        'Use project_action help to discover the available diagram actions.',
+                        'For a shared VS Code canvas call project_action create_canvas with native draw.io XML and a new .drawio filename. Let the author open it, convert to editable .drawio.png and save their adjustments. Continue on request with snapshot_canvas, review_asset and insert_figure. Read existing canvases before proposing a revision. Use render_flowchart for Mermaid requests.',
+                        request.prompt,
+                    ].join('\n'),
+                } : undefined;
+                await runWithTools(request, stream, token, TOOL_FILTERS[toolCommand], options);
+                if (toolCommand === 'drawio') {
+                    stream.button({ command: openCanvasCommand, title: 'Open Diagram Canvas', arguments: createdCanvas ? [createdCanvas] : [] });
+                }
                 return { metadata: { command: toolCommand } };
             }
 

@@ -140,7 +140,7 @@ Manual mode：Agent 呈現摘要 → 你確認或調整。Autopilot：Agent 應�
 ### Phase 5: Section Writing
 
 **技能**：`draft-writing`  
-**外部 MCP**：drawio（流程圖）、CGU（強化論點）
+**工作圖與審圖**　Agent 用 `project_action(create_canvas)` 建圖，在 VS Code 交給作者調整。作者儲存可編輯 PNG 後，Agent 以 `snapshot_canvas` 固定版本，再執行 `analysis_action(review_asset)` 和 `insert_figure`。Mermaid 文字流程使用 `render_flowchart`。可選外部 MCP 包括 drawio（範本）及 CGU（強化論點）。[Phase 5 圖表交接](wiki/diagram-canvas.md)
 
 這是最複雜的 Phase，包含段落級寫作 + 即時品質檢查的 cascading loop：
 

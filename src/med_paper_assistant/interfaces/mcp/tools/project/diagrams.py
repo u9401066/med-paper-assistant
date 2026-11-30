@@ -8,13 +8,21 @@ to the project's results/figures directory.  Companion assets (PNG/SVG) are the
 exportable files that Pandoc can embed into Word/PDF outputs.
 """
 
+import asyncio
 import base64
 from pathlib import Path
+from subprocess import TimeoutExpired  # nosec B404
 from typing import Optional
 
 from mcp.server import MCPServer
 
 from med_paper_assistant.infrastructure.persistence import ProjectManager
+from med_paper_assistant.infrastructure.services.drawio_canvas import (
+    create_canvas,
+    read_canvas,
+    snapshot_canvas,
+)
+from med_paper_assistant.infrastructure.services.mermaid_renderer import render_mermaid_png
 from med_paper_assistant.shared.path_guard import (
     normalize_relative_filename,
     resolve_child_directory,
@@ -112,6 +120,87 @@ def _save_companion_rendered_asset(
     return asset_path
 
 
+async def render_flowchart(filename: str, content: str, project: Optional[str]) -> str:
+    valid, message, info = ensure_project_context(project)
+    if not valid or not info or not info.get("project_path"):
+        return f"❌ {message}"
+    figures = Path(info["project_path"]) / "results" / "figures"
+    try:
+        source, image = await asyncio.to_thread(render_mermaid_png, figures, filename, content)
+    except (ValueError, OSError, TimeoutExpired) as exc:
+        return f"❌ Could not render flowchart: {exc}"
+    return (
+        f"✅ Flowchart rendered\nSource: {source}\nPNG: {image}\n"
+        f"Review {image.name} with analysis_action(action='review_asset'), then insert_figure."
+    )
+
+
+def canvas_action(action: str, filename: str, content: str, project: Optional[str]) -> str:
+    """Use the editable project file for handoff and a byte-identical snapshot for review."""
+    valid, message, info = ensure_project_context(project)
+    if not valid or not info or not info.get("project_path"):
+        return f"❌ {message}"
+    directory = Path(info["project_path"]) / "results" / "figures"
+    try:
+        if action == "create_canvas":
+            path = create_canvas(directory, filename, content)
+            return f"✅ Canvas created: {path}\nOpen it with MedPaper: Open Diagram Canvas."
+        if action == "read_canvas":
+            return read_canvas(directory, filename)
+        path, digest = snapshot_canvas(directory, filename)
+        return f"✅ Review this saved snapshot: {path.name}\nSHA-256: {digest}\nFile: {path}"
+    except (OSError, ValueError, SyntaxError) as exc:
+        return f"❌ Canvas operation failed: {exc}"
+
+
+def list_diagrams(project: Optional[str] = None) -> str:
+    """
+    List diagrams in project's results/figures directory.
+
+    Args:
+        project: Project slug (default: current)
+    """
+    is_valid, msg, project_info = ensure_project_context(project)
+
+    if not is_valid or project_info is None:
+        return f"❌ {msg}\n\n{get_project_list_for_prompt()}"
+
+    project_path = project_info.get("project_path")
+    if not project_path:
+        return "❌ Error: Could not determine project path"
+
+    figures_dir = Path(project_path) / "results" / "figures"
+
+    if not figures_dir.exists():
+        return f"📁 No figures directory found in project '{project_info.get('name')}'"
+
+    diagrams = [
+        *figures_dir.glob("*.drawio"),
+        *figures_dir.glob("*.drawio.png"),
+        *figures_dir.glob("*.mmd"),
+    ]
+
+    if not diagrams:
+        return f"📁 No diagrams found in project '{project_info.get('name')}'"
+
+    output = [f"📊 **Diagrams in '{project_info.get('name')}'**\n"]
+
+    for i, diagram in enumerate(sorted(diagrams), 1):
+        size = diagram.stat().st_size
+        size_kb = size / 1024
+
+        meta_path = figures_dir / f"{diagram.name}.meta.txt"
+        description = ""
+        if meta_path.exists():
+            description = f" - {meta_path.read_text(encoding='utf-8')[:50]}..."
+
+        output.append(f"{i}. **{diagram.name}** ({size_kb:.1f} KB){description}")
+
+    output.append(f"\n📂 Location: {figures_dir}")
+
+    return "\n".join(output)
+
+
 def register_diagram_tools(
     mcp: MCPServer,
     project_manager: ProjectManager,
@@ -119,7 +208,6 @@ def register_diagram_tools(
     register_public_verbs: bool = True,
 ):
     """Register Draw.io integration tools."""
-
     tool = get_optional_tool_decorator(mcp, register_public_verbs=register_public_verbs)
 
     @tool()
@@ -267,51 +355,9 @@ The diagram is now part of your research project and can be:
 💡 This diagram is not associated with any project.
 To associate with a project, use `save_diagram` with a project parameter."""
 
-    @tool()
-    def list_diagrams(project: Optional[str] = None) -> str:
-        """
-        List diagrams in project's results/figures directory.
-
-        Args:
-            project: Project slug (default: current)
-        """
-        is_valid, msg, project_info = ensure_project_context(project)
-
-        if not is_valid or project_info is None:
-            return f"❌ {msg}\n\n{get_project_list_for_prompt()}"
-
-        project_path = project_info.get("project_path")
-        if not project_path:
-            return "❌ Error: Could not determine project path"
-
-        figures_dir = Path(project_path) / "results" / "figures"
-
-        if not figures_dir.exists():
-            return f"📁 No figures directory found in project '{project_info.get('name')}'"
-
-        diagrams = list(figures_dir.glob("*.drawio"))
-
-        if not diagrams:
-            return f"📁 No diagrams found in project '{project_info.get('name')}'"
-
-        output = [f"📊 **Diagrams in '{project_info.get('name')}'**\n"]
-
-        for i, diagram in enumerate(sorted(diagrams), 1):
-            size = diagram.stat().st_size
-            size_kb = size / 1024
-
-            meta_path = figures_dir / f"{diagram.name}.meta.txt"
-            description = ""
-            if meta_path.exists():
-                description = f" - {meta_path.read_text(encoding='utf-8')[:50]}..."
-
-            output.append(f"{i}. **{diagram.name}** ({size_kb:.1f} KB){description}")
-
-        output.append(f"\n📂 Location: {figures_dir}")
-
-        return "\n".join(output)
-
     return {
         "save_diagram": save_diagram,
-        "list_diagrams": list_diagrams,
+        "list_diagrams": tool()(list_diagrams),
+        "render_flowchart": render_flowchart,
+        "canvas_action": canvas_action,
     }

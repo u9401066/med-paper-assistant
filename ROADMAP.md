@@ -78,6 +78,12 @@ Later               │  Bounded Automation Enhancement                         
 
 ## ✅ 已完成 (Completed)
 
+### VS Code 論文流程圖共編 v1.3.0 (2026-11)
+
+- Agent 建立原生 draw.io 模型，作者可在 VS Code 拖動、修訂、保存；可編輯 PNG 支援重開與讀回壓縮圖層。
+- 稿件使用以內容定址的 PNG 快照，經圖表審查後插入文章。Mermaid CLI 提供文字輸入途徑。
+- Agent Plugin 與 VSIX 共用 compact actions、Phase 5 指引及資產品質檢查。[操作指南與可編輯範例](docs/wiki/diagram-canvas.md)
+
 ### Agent-First & Cognitive Writing Harness v1.2.0 (2026-11)
 
 | Feature                                              | Description                                                                                                                                                                            |

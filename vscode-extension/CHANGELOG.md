@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-11-30
+
+- Create a native study diagram from `@mdpaper /drawio` and open it beside the chat using **Open Diagram Canvas**. The companion editor handles nodes, labels, arrows and editable PNG conversion.
+- Hand a saved diagram back to the agent for a versioned snapshot, figure review and Word insertion. The portable plugin and VSIX consume the same diagram actions.
+- Fixed `/autopaper` command routing and added a manuscript flowchart walkthrough in English and Traditional Chinese.
+
 ## 1.2.0 - 2026-11-27
 
 - Added compact-first agent harness & cognitive writing actions (`pipeline_action(action="next")` GPS, `reference_action(action="evidence_pack")`, `draft_action(action="brief"|"thread")` 5-layer cognitive brief + persistent `.memory/narrative-thread.yaml`, `run_quality_checks(action="coherence"|"repair_plan")` prose coherence & concept-threading audit `COH-1..3` / `THR-1..3`, `library_action(action="help")`), eliminated full-only tool name leaks across server instructions/agents/hooks, made `writing_hooks` section-aware, and hardened VSIX install smoke against transient Electron SIGABRT shutdown crashes.

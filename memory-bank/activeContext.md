@@ -1,5 +1,9 @@
 # Active Context
 
+## 2026-11-30 · v1.3.0 論文流程圖共編
+
+VS Code 的 `@mdpaper /drawio` 已接上原生畫布。Agent Plugin 可讀回作者的修訂，再用同一版 PNG 建立審圖紀錄。中英操作指南附可編輯範例。
+
 ## User Preferences
 
 - **Git Identity**: u9401066 <u9401066@gap.kmu.edu.tw>

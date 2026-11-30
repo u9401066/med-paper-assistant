@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
+- Copilot Chat can hand an agent-created study diagram to a researcher in the VS Code draw.io editor. Reopen the editable PNG and revise labels, nodes and edges. The agent can read back the saved model, including compressed pages.
+- The new `create_canvas`, `read_canvas`, and `snapshot_canvas` actions share one on-disk protocol across the VSIX and Agent Plugin. Publication snapshots preserve the exact saved bytes and SHA-256 for review and Word embedding.
+- Added bilingual installation, revision and export guides with a downloadable, editable enrollment diagram.
+
+- The compact `project_action(action="render_flowchart")` renders Mermaid source with the local Mermaid CLI and saves a revisioned source/PNG pair for manuscript review. Phase 5 and C7b reject the placeholder SVG from the pinned draw.io fork. The VS Code `/autopaper` command now reaches the full workflow prompt, and `/drawio` can use the shared project and figure tools.
+
 ## [1.2.0] - 2026-11-27
 
 ### Added

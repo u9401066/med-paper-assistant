@@ -17,7 +17,7 @@
 
 > 🤖 **[Auto-Paper：自主＋人類協作寫作指南](docs/auto-paper-guide.md)** — 13 個主線 gate checkpoint + Phase 2.1 sub-gate、79 項品質檢查、結構化 Review Loop
 >
-> 🧭 **[GitHub Pages Wiki](https://u9401066.github.io/med-paper-assistant/)** — 36 個主題頁、Mermaid 流程圖、SVG 架構圖、全文搜尋與深色模式
+> 🧭 **[GitHub Pages Wiki](https://u9401066.github.io/med-paper-assistant/)** — 研究操作指南、Mermaid 流程圖、SVG 架構圖、全文搜尋與深色模式
 >
 > 🚦 **[每階段檢查與修正](https://u9401066.github.io/med-paper-assistant/wiki/research-pipeline/)** — 以人類看得懂的方式說明每個 code phase 的擋關、流程要求、提醒、修正路徑與人工判斷
 
@@ -170,6 +170,14 @@ cd med-paper-assistant
 **驗證**：在 Copilot Chat 輸入 `/mcp`，應該看到 `mdpaper` 🎉
 
 ### 選用整合
+
+### 在 VS Code 與 Agent 共編論文流程圖
+
+在專案視窗安裝 **Draw.io Integration**（`hediet.vscode-drawio`）。在 Copilot Chat 對 `@mdpaper /drawio` 說明研究流程和已核對的人數，點 **Open Diagram Canvas**，就能在聊天旁拖動節點、改標籤與箭頭。用 **Draw.io: Convert To...** 把工作檔轉成可繼續編輯的 `.drawio.png`。
+
+存檔後告訴 Agent。MedPaper 會將相同位元組存成版本化 PNG，記錄審圖結果，以同一張圖與圖說插入論文。Agent Plugin 可在其他宿主用同一組專案操作。偏好文字作圖時可用 Mermaid CLI 的 `render_flowchart`。 [完整圖解](docs/wiki/diagram-canvas.md) · [可編輯的收案範例](docs/assets/enrollment-example.drawio.png)
+
+以下腳本可另行啟動獨立整合。
 
 ```bash
 # Foam：參考文獻連結（強烈推薦）
@@ -710,7 +718,7 @@ med-paper-assistant/
   author  = {{MedPaper Assistant contributors}},
   title   = {Medical Paper Assistant},
   year    = {2026},
-  version = {1.2.0},
+  version = {1.3.0},
   url     = {https://github.com/u9401066/med-paper-assistant},
   license = {Apache-2.0}
 }

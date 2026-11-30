@@ -143,6 +143,24 @@ def _exploration_specs(a: ProjectActionArgs, deps: FacadeDeps) -> dict[str, Acti
 
 def _diagram_and_workspace_specs(a: ProjectActionArgs, deps: FacadeDeps) -> dict[str, ActionSpec]:
     return {
+        **{
+            action: (
+                deps.diagram_tools,
+                "canvas_action",
+                {
+                    "action": action,
+                    "filename": a.filename,
+                    "content": a.content,
+                    "project": a.slug or None,
+                },
+            )
+            for action in ("create_canvas", "read_canvas", "snapshot_canvas")
+        },
+        "render_flowchart": (
+            deps.diagram_tools,
+            "render_flowchart",
+            {"filename": a.filename, "content": a.content, "project": a.slug or None},
+        ),
         "save_diagram": (
             deps.diagram_tools,
             "save_diagram",

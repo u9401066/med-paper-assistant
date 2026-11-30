@@ -270,14 +270,14 @@ uv 優先。`pyproject.toml` + `uv.lock`。禁止全域安裝。詳見 `.github/
 
 Pipeline（auto-paper SKILL.md）定義「何時」→ Skill 定義「如何」→ Hook 定義「品質」。
 
-| 外部 MCP      | Phase                 | 觸發                                |
-| ------------- | --------------------- | ----------------------------------- |
-| pubmed-search | 2 文獻, 2.1 全文      | 永遠                                |
-| asset-aware   | 2.1 全文解析          | 有 PDF/OA 可取（否則記錄 metadata） |
-| zotero-keeper | 2 文獻                | 用戶有 Zotero                       |
-| cgu           | 3 概念 / 5 Discussion | novelty < 75 / 論點弱               |
-| drawio        | 5 Methods             | 需 flow diagram                     |
-| data tools    | 5 Results             | 需表格/圖                           |
+| 外部 MCP      | Phase                 | 觸發                                                                                        |
+| ------------- | --------------------- | ------------------------------------------------------------------------------------------- |
+| pubmed-search | 2 文獻, 2.1 全文      | 永遠                                                                                        |
+| asset-aware   | 2.1 全文解析          | 有 PDF/OA 可取（否則記錄 metadata）                                                         |
+| zotero-keeper | 2 文獻                | 用戶有 Zotero                                                                               |
+| cgu           | 3 概念 / 5 Discussion | novelty < 75 / 論點弱                                                                       |
+| drawio        | 5 Methods             | 原生模型由 MedPaper 建立；作者可在 VS Code 編修，存成可編輯 PNG 後用 `snapshot_canvas` 送審 |
+| data tools    | 5 Results             | 需表格/圖                                                                                   |
 
 詳見 `.claude/skills/auto-paper/references/cross-tool-orchestration.md`「Cross-Tool Orchestration Map」（入口：`.claude/skills/auto-paper/SKILL.md`）。
 

@@ -1,5 +1,9 @@
 # Progress (Updated: 2026-11-27)
 
+## 2026-11-30 · v1.3.0 論文流程圖共編
+
+完成原生畫布建立、讀回與版本快照。以配對編輯器實測修改標籤與位置後匯出 PNG，並將匯出物加入回歸測試。
+
 ## Done
 
 - **v1.2.0 Agent-First & Cognitive Writing Harness (2026-11-27)**:

@@ -15,11 +15,10 @@ from med_paper_assistant.infrastructure.persistence import DataArtifactTracker
 from med_paper_assistant.infrastructure.services import Drafter
 from med_paper_assistant.infrastructure.services.drafter import normalize_draft_filename
 from med_paper_assistant.shared.path_guard import normalize_relative_filename, resolve_child_path
+from med_paper_assistant.shared.rendered_figure import RENDERED_SUFFIXES, resolve_rendered_figure
 
-FIGURE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".svg", ".tiff", ".drawio"}
+FIGURE_EXTENSIONS = {*RENDERED_SUFFIXES, ".drawio"}
 TABLE_EXTENSIONS = {".csv", ".xlsx", ".md", ".html"}
-EXPORTABLE_FIGURE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".svg", ".tiff"}
-COMPANION_FIGURE_EXTENSIONS = [".png", ".svg", ".jpg", ".jpeg", ".tiff"]
 
 
 def _load_manifest(project_path: str) -> dict:
@@ -83,18 +82,8 @@ def _resolve_exportable_figure_path(project_path: str, filename: str) -> Optiona
         allowed_suffixes=FIGURE_EXTENSIONS,
     )
     figures_dir = Path(project_path) / "results" / "figures"
-    figure_path = figures_dir / filename
-
-    if figure_path.suffix.lower() in EXPORTABLE_FIGURE_EXTENSIONS and figure_path.is_file():
-        return str(figure_path)
-
-    stem = figure_path.stem
-    for extension in COMPANION_FIGURE_EXTENSIONS:
-        candidate = figures_dir / f"{stem}{extension}"
-        if candidate.is_file():
-            return str(candidate)
-
-    return None
+    rendered = resolve_rendered_figure(figures_dir, filename)
+    return str(rendered) if rendered else None
 
 
 def _to_markdown_asset_path(asset_path: str, drafts_dir: Path) -> str:

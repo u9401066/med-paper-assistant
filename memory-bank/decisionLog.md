@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2026-11-30 · v1.3.0 論文流程圖共編
+
+採用現有 VS Code draw.io custom editor 作為作者排版入口。跨宿主以專案檔案交接；修訂後的 PNG 依內容雜湊保存，審圖、插圖及 Word 使用同一版。Mermaid CLI 提供文字作圖選項。
+
 ## [2026-11-27] Cognitive Writing Harness: Thinking Scaffold, Prose Coherence, And Concept Threading
 
 ### 背景

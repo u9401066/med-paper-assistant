@@ -16,7 +16,7 @@ Core research surfaces: mdpaper 118 full / 12 compact + PubMed 41 + CGU 11 · Ma
 
 > 📖 [繁體中文版](README.zh-TW.md)
 > 🤖 **[Auto-Paper: Autonomous + Human-Guided Writing Guide](docs/auto-paper-guide.md)** — 13 main gate checkpoints + Phase 2.1 sub-gate, 79 Quality Hooks, Structured Review Loop
-> 🧭 **[GitHub Pages Wiki](https://u9401066.github.io/med-paper-assistant/)** — 36 topic pages with Mermaid workflows, SVG architecture maps, full-text search, and dark mode
+> 🧭 **[GitHub Pages Wiki](https://u9401066.github.io/med-paper-assistant/)** — Research guides with Mermaid workflows, SVG architecture maps, full-text search, and dark mode
 > 🚦 **[Stage-by-stage checks and fixes](https://u9401066.github.io/med-paper-assistant/wiki/research-pipeline/)** — plain-language blockers, workflow duties, warnings, repair paths, and human decisions for every code phase
 
 The goal is not one-shot text generation. MedPaper Assistant supports bounded autonomous runs and researcher-led writing through the same observable checkpoints, evidence locators, quality gates, review receipts, and reproducible exports. A solver produces artifacts; independent checks score those artifacts without granting unsupported claims evidence credit. On the default 12-tool compact surface, agents navigate deterministically with `pipeline_action(action="next")` (GPS), `reference_action(action="evidence_pack")` (single-call evidence digest), `draft_action(action="brief"|"thread")` (5-layer cognitive drafting brief & `.memory/narrative-thread.yaml`), and `run_quality_checks(action="coherence"|"repair_plan")` (prose coherence/concept-threading audit & prioritized patch loop).
@@ -168,6 +168,14 @@ Important installation notes:
 **Verify**: In Copilot Chat, type `/mcp` — you should see `mdpaper` listed 🎉
 
 ### Optional Integrations
+
+### Draw a figure together in VS Code
+
+Install **Draw.io Integration** (`hediet.vscode-drawio`) in the project window. In Copilot Chat, give `@mdpaper /drawio` the research counts and ask for a flow diagram. Click **Open Diagram Canvas** to edit nodes, labels and connectors beside the chat. Use **Draw.io: Convert To...** to save your working diagram as an editable `.drawio.png`.
+
+Tell the agent you have saved the figure. MedPaper takes a byte-identical, versioned PNG snapshot, records figure review and inserts the approved image and caption into the manuscript. The same project actions are available through the portable Agent Plugin. Text-based teams can use Mermaid CLI with `render_flowchart`. [Illustrated walkthrough](docs/wiki/diagram-canvas-en.md) · [Editable enrollment example](docs/assets/enrollment-example.drawio.png)
+
+The scripts below start the optional standalone integration.
 
 ```bash
 # Foam for reference linking (highly recommended)
@@ -709,7 +717,7 @@ If you use Medical Paper Assistant, cite the software release described in [`CIT
   author  = {{MedPaper Assistant contributors}},
   title   = {Medical Paper Assistant},
   year    = {2026},
-  version = {1.2.0},
+  version = {1.3.0},
   url     = {https://github.com/u9401066/med-paper-assistant},
   license = {Apache-2.0}
 }

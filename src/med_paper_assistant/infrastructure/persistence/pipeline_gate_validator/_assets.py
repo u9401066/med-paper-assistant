@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from med_paper_assistant.infrastructure.persistence.state_io import load_json_object
+from med_paper_assistant.shared.rendered_figure import resolve_rendered_figure
 
 from ._base import GateBase
 from ._io import load_yaml_mapping
@@ -159,15 +160,6 @@ class AssetPlanMixin(GateBase):
 
     def _has_exportable_figure(self, filename: str) -> bool:
         """Return True when a figure has a rendered asset suitable for export."""
-        if not filename:
-            return False
-
-        figure_path = self._project_dir / "results" / "figures" / filename
-        if figure_path.suffix.lower() in {".png", ".jpg", ".jpeg", ".svg", ".tiff"}:
-            return figure_path.is_file()
-
-        for extension in [".png", ".svg", ".jpg", ".jpeg", ".tiff"]:
-            if (figure_path.parent / f"{figure_path.stem}{extension}").is_file():
-                return True
-
-        return False
+        return (
+            resolve_rendered_figure(self._project_dir / "results" / "figures", filename) is not None
+        )

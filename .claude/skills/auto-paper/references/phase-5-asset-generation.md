@@ -33,30 +33,37 @@ FOR asset IN asset_plan[section]:
       → ❌ 圖表不合理 → 提供替代建議
 
     CASE "flow_diagram":  (CONSORT, PRISMA, study flow)
-      1. IF drawio MCP 可用:
-         → drawio.create_diagram(type, data) → XML
-        → drawio.export_diagram(format="png" or "svg") → rendered asset
-        → project_action(action="save_diagram", project=..., content=..., filename=name, rendered_content=..., rendered_format=...)
-        → draft_action(action="insert_figure", filename=..., caption=..., draft_filename=..., after_section=...)
-      2. ELSE:
-         → 產生 Mermaid 文字描述 → 存入 results/diagrams/
-         → FLAG: 建議用戶手動轉換
-      3. reference 在草稿中，確保導出的 Word/PDF 可見圖像而不只是 `.drawio` 原始檔
+      1. 對照研究紀錄核對節點、分支與人數。作者要共同編修時，先以原生 draw.io XML 呼叫
+         project_action(action="create_canvas", slug=..., filename="study-flow.drawio", content=...)。
+         請作者開啟 MedPaper: Open Diagram Canvas，修改圖形後用 Draw.io: Convert To...
+         存成 study-flow.drawio.png。收到作者交回後，以 read_canvas 讀回模型，呼叫
+         project_action(action="snapshot_canvas", slug=..., filename="study-flow.drawio.png")。
+         保存回傳的 PNG 檔名及 SHA-256。已有工作圖時，先讀取再建立修訂稿。
+      2. 若作者指定 Mermaid，使用 project_action(action="render_flowchart", slug=...,
+         filename="study-flow.mmd", content=...)。MCP 主機需有 mmdc 和瀏覽器。
+         保留回傳的版本化 .mmd 與 PNG。舊 draw.io MCP 的提示 SVG 不能作為稿件圖表。
+      3. 開啟實際圖片，核對標籤、箭頭、數字與裁切，再以回傳的 PNG 檔名呼叫
+         analysis_action(action="review_asset", asset_type="figure", filename=..., observations=...,
+                         rationale=..., proposed_caption=..., project=...)。
+         遵循審圖回條，通過後用相同圖說呼叫 analysis_action(action="insert_figure",
+         filename=..., caption=..., draft_filename=..., after_section=..., project=...)。
+      4. 由 C7b 核對計畫、manifest 與章節中的圖片。完成論文審閱後匯出 Word，
+         確認文件的圖片關聯指向 word/media/ 中的流程圖。若渲染失敗，記錄待處理資產。
 
     CASE "custom_figure":
       1. Agent 依 asset_plan 說明 → analysis_action(action="plot") 或手動描述
       2. draft_action(action="insert_figure") 或 FLAG 需外部工具
 ```
 
-| Asset Type       | 必要 MCP Tool                                                                    | 外部 MCP           | Fallback        |
-| ---------------- | -------------------------------------------------------------------------------- | ------------------ | --------------- |
-| table_one        | `analysis_action(action="table_one")`                                            | —                  | 手動提供表格    |
-| statistical_test | `analysis_action(action="test")`                                                 | —                  | 描述預期分析    |
-| plot             | `analysis_action(action="plot")`                                                 | —                  | 描述圖表需求    |
-| flow_diagram     | `project_action(action="save_diagram")` + `draft_action(action="insert_figure")` | `drawio` 🔸        | Mermaid 文字    |
-| forest_plot      | ❌ 缺少                                                                          | `meta-analysis` 🔸 | R/Python script |
-| funnel_plot      | ❌ 缺少                                                                          | `meta-analysis` 🔸 | R/Python script |
-| PRISMA_diagram   | `project_action(action="save_diagram")` + `draft_action(action="insert_figure")` | `drawio` 🔸        | Mermaid 文字    |
+| Asset Type       | 必要 MCP Tool                                   | 外部 MCP           | Fallback        |
+| ---------------- | ----------------------------------------------- | ------------------ | --------------- |
+| table_one        | `analysis_action(action="table_one")`           | —                  | 手動提供表格    |
+| statistical_test | `analysis_action(action="test")`                | —                  | 描述預期分析    |
+| plot             | `analysis_action(action="plot")`                | —                  | 描述圖表需求    |
+| flow_diagram     | `create_canvas`、`snapshot_canvas` + 審圖、插圖 | `drawio` 🔸        | Mermaid CLI     |
+| forest_plot      | ❌ 缺少                                         | `meta-analysis` 🔸 | R/Python script |
+| funnel_plot      | ❌ 缺少                                         | `meta-analysis` 🔸 | R/Python script |
+| PRISMA_diagram   | `create_canvas`、`snapshot_canvas` + 審圖、插圖 | `drawio` 🔸        | Mermaid CLI     |
 
 #### Agent-Initiated Asset Generation（寫作中自主新增圖表）
 

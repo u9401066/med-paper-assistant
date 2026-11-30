@@ -316,6 +316,8 @@ Reference file:
 
 [vscode-extension/](vscode-extension/) — TypeScript，提供九個 palette commands 與十個 chat commands：
 
+**論文畫布的檔案交接**　`project_action(create_canvas)` 將原生 draw.io XML 寫入專案；VSIX 呼叫配對擴充套件的 custom editor，在聊天旁開圖。作者將工作檔存成 `.drawio.png` 後，`read_canvas` 可解讀壓縮頁面的節點與連線，`snapshot_canvas` 依完整 PNG 的 SHA-256 命名快照。既有圖表審閱、manifest、Phase 5 和 Word 匯出接手這張圖。CLI 與 Agent Plugin 共用同一組 compact actions。[工作檔與審圖契約](docs/wiki/diagram-canvas.md)
+
 1. **MCP Server 註冊**：在 workspace 沒有自行管理 `.vscode/mcp.json` 時，自動註冊 mdpaper、pubmed-search、zotero-keeper、asset-aware、drawio，並在 bundled/workspace CGU 可用時註冊 cgu
 2. **Chat Participant**：`@mdpaper` with 10 commands (`/search`, `/draft`, `/concept`, `/project`, `/format`, `/autopaper`, `/drawio`, `/analysis`, `/strategy`, `/help`)
 3. **Commands**：`mdpaper.showStatus`、`mdpaper.autoPaper`、`mdpaper.setupWorkspace`、`mdpaper.openLlmWikiGuide`，以及五個 Foam graph views

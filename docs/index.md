@@ -63,6 +63,10 @@ flowchart LR
 
 系統不是「丟一個 prompt，拿一篇文章」。它把研究拆成可以暫停、回退、審閱與重現的 artifact pipeline；solver 產出、獨立 scorer 依定位到來源與 artifact 的證據評分。Agent 可以更換，但 evidence boundary 與品質 gate 不變。
 
+## 在 VS Code 共編研究流程圖
+
+用 `@mdpaper /drawio` 描述研究流程，從聊天開啟可拖曳畫布。作者調整後儲存的圖可隨稿件審閱並匯入 Word。下載範例即可試改收案數字。[繁體中文指南](wiki/diagram-canvas.md) · [English walkthrough](wiki/diagram-canvas-en.md) · [收案流程範例](assets/enrollment-example.drawio.png)
+
 ## 依你的角色開始
 
 <div class="wiki-paths" markdown>
@@ -138,4 +142,4 @@ flowchart TB
 
 !!! info "目前穩定版本"
 
-    `v1.2.0` 提供 MCP SDK2-only runtime、118 full / 12 compact 工具面、13 種正式學術產出、110 個 base constraints、可審計跨 Agent harness、內容來源完整性 gate，以及可安裝 VSIX。版本與 artifact 請見 [GitHub Releases](https://github.com/u9401066/med-paper-assistant/releases)。
+    `v1.3.0` 提供 MCP SDK2-only runtime、118 full / 12 compact 工具面、13 種正式學術產出、110 個 base constraints、可審計跨 Agent harness、內容來源完整性 gate，以及可安裝 VSIX。版本與 artifact 請見 [GitHub Releases](https://github.com/u9401066/med-paper-assistant/releases)。

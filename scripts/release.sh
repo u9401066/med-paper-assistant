@@ -55,7 +55,7 @@ uv run python scripts/check_code_quality_authority.py
 uv run ruff check src/ tests/
 uv run ruff format --check src/ tests/
 uv run mypy src/
-uv run bandit -r src/ -q
+uv run bandit -c pyproject.toml -r src/ -q
 uv run vulture src/ --min-confidence 80
 uv run pytest tests/ -q -m "not integration and not slow"
 uv run pytest tests/integration/test_zotero_sdk2_install_smoke.py -q -m "integration and slow"

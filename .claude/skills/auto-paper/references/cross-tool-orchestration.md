@@ -29,15 +29,15 @@
 
 ### 跨 MCP 傳遞規則
 
-| 來源          | 目標        | 傳遞物        | 規則                                                              |
-| ------------- | ----------- | ------------- | ----------------------------------------------------------------- |
-| pubmed-search | mdpaper     | PMID          | `save_reference_mcp(pmid)` 只傳 PMID                              |
-| pubmed-search | asset-aware | 全文 / PMC ID | `get_fulltext(pmcid)` → PDF/text                                  |
-| asset-aware   | mdpaper     | doc_id + 段落 | 解析後更新 metadata.json                                          |
-| zotero-keeper | mdpaper     | PMID/DOI      | 取 PMID → `save_reference_mcp()`                                  |
-| cgu           | concept.md  | 文字建議      | Agent 整合到 `draft_action(action="write")`                       |
-| drawio        | mdpaper     | XML           | `project_action(action="save_diagram", project=..., content=...)` |
-| data tools    | drafts      | 表格/圖       | Agent 整合到 draft 文字                                           |
+| 來源                 | 目標        | 傳遞物               | 規則                                                                                                                      |
+| -------------------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| pubmed-search        | mdpaper     | PMID                 | `save_reference_mcp(pmid)` 只傳 PMID                                                                                      |
+| pubmed-search        | asset-aware | 全文 / PMC ID        | `get_fulltext(pmcid)` → PDF/text                                                                                          |
+| asset-aware          | mdpaper     | doc_id + 段落        | 解析後更新 metadata.json                                                                                                  |
+| zotero-keeper        | mdpaper     | PMID/DOI             | 取 PMID → `save_reference_mcp()`                                                                                          |
+| cgu                  | concept.md  | 文字建議             | Agent 整合到 `draft_action(action="write")`                                                                               |
+| VS Code draw.io 畫布 | mdpaper     | 工作模型與可編輯 PNG | `project_action(action="create_canvas", slug=..., content=..., filename=...)` → 作者存檔 → `snapshot_canvas` → 審圖、插圖 |
+| data tools           | drafts      | 表格/圖              | Agent 整合到 draft 文字                                                                                                   |
 
 ### 何時跳過外部 MCP
 

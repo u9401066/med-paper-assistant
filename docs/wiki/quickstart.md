@@ -78,6 +78,10 @@ sequenceDiagram
 - [ ] Concept validation 足以支援要寫的 section。
 - [ ] Draft 透過 MCP writing route 更新，讓 hooks 與 checkpoint 生效。
 
+## 做出第一張可編輯的圖
+
+在 VS Code 專案視窗安裝 Draw.io Integration。試著輸入「`@mdpaper /drawio` 請畫一張收案流程圖供我調整，篩選 40、排除 8、納入 32」，再點 **Open Diagram Canvas**。將其中一個節點移位，轉成 `.drawio.png` 後存檔。Agent 可以讀回位置與人數，擷取這一版供審稿與 Word 使用。[共編、審圖與匯出](diagram-canvas.md)
+
 ## 常見下一句
 
 你不需要記住 118 個工具名稱。用意圖描述即可：

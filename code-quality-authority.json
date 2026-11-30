@@ -12,10 +12,10 @@
     "function": 50
   },
   "summary": {
-    "filesScanned": 472,
+    "filesScanned": 475,
     "definitionsScanned": {
       "class": 327,
-      "function": 2495
+      "function": 2506
     },
     "violations": {
       "file": 5,
@@ -418,7 +418,7 @@
       "kind": "function",
       "path": "src/med_paper_assistant/interfaces/mcp/tools/project/diagrams.py",
       "qualifiedSymbol": "register_diagram_tools",
-      "allowedLines": 203
+      "allowedLines": 160
     },
     {
       "kind": "function",

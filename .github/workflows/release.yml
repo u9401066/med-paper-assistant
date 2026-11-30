@@ -666,8 +666,16 @@ jobs:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           uv venv --python 3.12 "$RUNNER_TEMP/medpaper-pypi-smoke"
-          uv pip install --python "$RUNNER_TEMP/medpaper-pypi-smoke/bin/python" \
-            "med-paper-assistant[provenance,watermark]==$RELEASE_VERSION"
+          # A newly accepted release can take time to appear on all index mirrors.
+          for attempt in 1 2 3 4 5 6; do
+            if uv pip install --default-index https://pypi.org/simple --refresh-package med-paper-assistant \
+              --python "$RUNNER_TEMP/medpaper-pypi-smoke/bin/python" \
+              "med-paper-assistant[provenance,watermark]==$RELEASE_VERSION"; then
+              break
+            fi
+            if [ "$attempt" = 6 ]; then exit 1; fi
+            sleep 30
+          done
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/medpaper-pypi-smoke/bin/python" - <<'PY'
           from importlib.metadata import version

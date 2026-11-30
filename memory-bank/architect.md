@@ -1,5 +1,9 @@
 # Architect
 
+## 2026-11-30 · v1.3.0 論文流程圖共編
+
+MedPaper MCP 管理 XML 與快照，VSIX 負責開啟 custom editor。可編輯 PNG 同時保存畫素和工作模型；原生壓縮頁面可展開給 Agent，已送審檔案以 SHA-256 辨識。
+
 ## 系統架構
 
 ### 整體架構

@@ -11,6 +11,7 @@ from typing import Any, Literal, cast
 
 from med_paper_assistant.infrastructure.persistence import DataArtifactTracker
 from med_paper_assistant.shared.path_guard import normalize_relative_filename, resolve_child_path
+from med_paper_assistant.shared.rendered_figure import resolve_rendered_figure
 
 from .._shared import log_tool_result
 from .figure_assets import FIGURE_EXTENSIONS, TABLE_EXTENSIONS
@@ -45,6 +46,9 @@ def _locate_review_asset(project_path: str, asset_type: str, filename: str) -> t
     )
     if not os.path.isfile(asset_path):
         return asset_path, f"❌ File '{filename}' not found in results/{folder}/."
+    if asset_type == "figure" and Path(filename).suffix.lower() == ".svg":
+        if resolve_rendered_figure(Path(asset_path).parent, filename) is None:
+            return asset_path, "❌ Render the diagram as a valid SVG or PNG before reviewing it."
     return asset_path, ""
 
 

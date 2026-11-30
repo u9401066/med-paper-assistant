@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from med_paper_assistant.shared.rendered_figure import resolve_rendered_figure
+
 from ._models import HookIssue
 
 _TABLE_TYPES = {
@@ -236,14 +238,6 @@ class AssetManifestMixin:
 
     def _has_exportable_figure_asset(self, filename: str) -> bool:
         """Check whether a figure filename is directly exportable or has a rendered companion."""
-        if not filename:
-            return False
-
-        figure_path = self._project_dir / "results" / "figures" / filename
-        if figure_path.suffix.lower() in {".png", ".jpg", ".jpeg", ".svg", ".tiff"}:
-            return figure_path.is_file()
-
-        for extension in [".png", ".svg", ".jpg", ".jpeg", ".tiff"]:
-            if (figure_path.parent / f"{figure_path.stem}{extension}").is_file():
-                return True
-        return False
+        return (
+            resolve_rendered_figure(self._project_dir / "results" / "figures", filename) is not None
+        )

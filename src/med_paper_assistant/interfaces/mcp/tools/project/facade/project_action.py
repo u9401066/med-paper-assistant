@@ -119,8 +119,8 @@ async def project_action(
     - convert_exploration
     - archive
     - delete
-    - save_diagram
-    - list_diagrams
+    - render_flowchart (Mermaid content + filename → editable source and PNG), save_diagram
+    - create_canvas, read_canvas, snapshot_canvas, list_diagrams
     - open_files
     """
     args = ProjectActionArgs(**locals())

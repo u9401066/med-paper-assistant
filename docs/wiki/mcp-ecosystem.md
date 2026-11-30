@@ -22,6 +22,12 @@ flowchart TB
     Verified & Fulltext & Concept & Assets --> Files
 ```
 
+## Agent Plugin 與 VS Code 畫布如何共用檔案
+
+Agent Plugin 將鎖版 MCP、研究 skills 與宿主支援的 hooks 一起分發。MedPaper VSIX 提供 Copilot 聊天命令、開啟圖表按鈕與工作區選擇。兩者讀寫同一個專案的 `results/figures/`，可在不同宿主接續工作。同一宿主若已註冊 MedPaper，請選一個來源管理 MCP，避免出現重複工具。
+
+Draw.io Integration 在 VS Code 顯示可編輯的圖。MedPaper 管理初稿 XML、作者存回的 PNG、版本識別與審圖回條。需要外部 draw.io MCP 範本時可啟用鎖定的 Python fork；其 SVG 提示圖無法通過稿件資產檢查。[圖檔格式與交接步驟](diagram-canvas.md)
+
 ## Phase orchestration
 
 ```mermaid

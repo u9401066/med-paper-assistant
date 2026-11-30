@@ -83,18 +83,27 @@ Or in VS Code: `Ctrl+Shift+P` → `Extensions: Install from VSIX...`
 
 ### Chat Commands (@mdpaper)
 
-| 指令                  | 說明              |
-| --------------------- | ----------------- |
-| `@mdpaper /autopaper` | 🚀 全自動寫論文   |
-| `@mdpaper /search`    | 搜尋 PubMed 文獻  |
-| `@mdpaper /draft`     | 撰寫論文章節      |
-| `@mdpaper /concept`   | 發展研究概念      |
-| `@mdpaper /project`   | 管理研究專案      |
-| `@mdpaper /format`    | 匯出 Word 文件    |
-| `@mdpaper /drawio`    | 開啟 Draw.io 圖表 |
-| `@mdpaper /analysis`  | 資料分析與統計    |
-| `@mdpaper /strategy`  | 搜尋策略設定      |
-| `@mdpaper /help`      | 顯示所有指令      |
+| 指令                  | 說明                               |
+| --------------------- | ---------------------------------- |
+| `@mdpaper /autopaper` | 🚀 全自動寫論文                    |
+| `@mdpaper /search`    | 搜尋 PubMed 文獻                   |
+| `@mdpaper /draft`     | 撰寫論文章節                       |
+| `@mdpaper /concept`   | 發展研究概念                       |
+| `@mdpaper /project`   | 管理研究專案                       |
+| `@mdpaper /format`    | 匯出 Word 文件                     |
+| `@mdpaper /drawio`    | 依研究數字建立流程圖，交給作者編修 |
+| `@mdpaper /analysis`  | 資料分析與統計                     |
+| `@mdpaper /strategy`  | 搜尋策略設定                       |
+| `@mdpaper /help`      | 顯示所有指令                       |
+
+### 在聊天旁編修圖表
+
+1. 在同一個 VS Code 視窗安裝 Draw.io Integration（`hediet.vscode-drawio`），開啟含 MedPaper 專案的資料夾。
+2. 在 `@mdpaper /drawio` 提供已核對的收案、排除及納入人數，點 **Open Diagram Canvas** 開啟 Agent 建立的圖。
+3. 在畫布調整配置與文字，用 **Draw.io: Convert To...** 選 **.drawio.png**，儲存後把檔名交給 Agent。
+4. Agent 用 `snapshot_canvas` 擷取這次儲存的版本，再以 `review_asset` 審圖、`insert_figure` 放入草稿，供 Word 匯出。
+
+[繁中指南與可編輯範例](https://u9401066.github.io/med-paper-assistant/wiki/diagram-canvas/) · [English guide](https://u9401066.github.io/med-paper-assistant/wiki/diagram-canvas-en/)
 
 ### Command Palette (Ctrl+Shift+P)
 
@@ -105,6 +114,7 @@ Or in VS Code: `Ctrl+Shift+P` → `Extensions: Install from VSIX...`
 | `MedPaper: Auto Paper`                | 全自動寫論文                                                                                        |
 | `MedPaper: Show Status`               | 顯示擴充功能狀態                                                                                    |
 | `MedPaper: Setup Workspace`           | 複製 skills、prompts、agents、support docs/files、templates 到 workspace（供其他 agent 共用或自訂） |
+| `MedPaper: Open Diagram Canvas`       | 開啟目前工作區中專案的原生 draw.io 圖或可編輯 PNG                                                   |
 | `MedPaper: Open LLM Wiki Guide`       | 直接開啟 `docs/how-to/llm-wiki.md`                                                                  |
 | `MedPaper: Show Foam Graph: Default`  | 開啟預設 Foam 圖譜切片                                                                              |
 | `MedPaper: Show Foam Graph: Evidence` | 開啟 evidence 導向圖譜切片                                                                          |

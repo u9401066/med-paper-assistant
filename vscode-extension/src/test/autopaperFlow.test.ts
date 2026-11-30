@@ -14,6 +14,8 @@ describe('autopaper execution flow', () => {
         const autopaperCaseStart = extensionSource.indexOf("case 'autopaper': {");
         const helpCaseStart = extensionSource.indexOf("case 'help':");
 
+        // The generic command handler runs first and must defer the workflow-specific prompt.
+        expect(extensionSource.slice(0, autopaperCaseStart)).toContain("toolCommand !== 'autopaper'");
         expect(autopaperCaseStart).toBeGreaterThan(-1);
         expect(helpCaseStart).toBeGreaterThan(autopaperCaseStart);
 

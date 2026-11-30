@@ -84,3 +84,30 @@ def test_to_markdown_asset_path_normalizes_windows_separators(monkeypatch, tmp_p
     )
 
     assert markdown_path == "../results/figures/consort.png"
+
+
+def test_drawio_placeholder_fails_review_and_both_manuscript_gates(tmp_path):
+    from med_paper_assistant.infrastructure.persistence.pipeline_gate_validator import (
+        PipelineGateValidator,
+    )
+    from med_paper_assistant.infrastructure.persistence.writing_hooks import WritingHooksEngine
+    from med_paper_assistant.interfaces.mcp.tools.analysis.figure_review import _locate_review_asset
+
+    figures = tmp_path / "results" / "figures"
+    figures.mkdir(parents=True)
+    svg = figures / "flow.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg"><text>Draw.io Diagram (請使用 Draw.io 開啟 .drawio 檔案以獲得完整渲染)</text></svg>',
+        encoding="utf-8",
+    )
+    gate = PipelineGateValidator(project_dir=tmp_path)
+    hooks = WritingHooksEngine(project_dir=tmp_path)
+    assert not gate._has_exportable_figure("flow.drawio")
+    assert not hooks._has_exportable_figure_asset("flow.svg")
+    assert _locate_review_asset(str(tmp_path), "figure", "flow.svg")[1]
+    assert _build_figure_insertion_markdown(str(tmp_path), "flow.drawio", "Flow", 1)[1] is None
+
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><rect width="8" height="8"/></svg>')
+    assert gate._has_exportable_figure("flow.drawio")
+    assert hooks._has_exportable_figure_asset("flow.svg")
+    assert not _locate_review_asset(str(tmp_path), "figure", "flow.svg")[1]
