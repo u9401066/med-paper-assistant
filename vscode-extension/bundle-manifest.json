@@ -112,7 +112,8 @@
     "mdpaper.showGraphEvidence",
     "mdpaper.showGraphWriting",
     "mdpaper.showGraphAssets",
-    "mdpaper.showGraphReview"
+    "mdpaper.showGraphReview",
+    "mdpaper.openDiagramCanvas"
   ],
   "pythonSources": [
     {

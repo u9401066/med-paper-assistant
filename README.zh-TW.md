@@ -36,7 +36,7 @@
 | **mdpaper**                                                        | 核心 MCP Server      | 118（full）/ 12（compact 預設） | manuscript 與 library-wiki 雙工作流，另含 3 個 MCP prompts 與 3 個 MCP resources                       |
 | **[pubmed-search](https://github.com/u9401066/pubmed-search-mcp)** | MCP Server（子模組） | 41                              | PubMed/Europe PMC/CORE 搜尋、PICO、引用指標、session 管理                                              |
 | **[CGU](https://github.com/u9401066/creativity-generation-unit)**  | MCP Server（子模組） | 11                              | 創意鷹架：框架審視、反典型發散、新穎度測量、盲評（交由你的模型執行 work order）                        |
-| **[VS Code Extension](vscode-extension/)**                         | 擴充功能             | 9 指令 + 10 chat                | MCP 自動註冊、compact-first 打包面、workspace 設定、LLM wiki 指南、Foam graph views、`@mdpaper` 參與者 |
+| **[VS Code Extension](vscode-extension/)**                         | 擴充功能             | 10 指令 + 10 chat               | MCP 自動註冊、compact-first 打包面、workspace 設定、LLM wiki 指南、Foam graph views、`@mdpaper` 參與者 |
 | **[Dashboard](dashboard/)**                                        | Next.js Web App      | —                               | 專案管理 UI、圖表編輯器                                                                                |
 | **[Foam](https://foambubble.github.io/foam/)**                     | VS Code 擴充功能     | —                               | `[[wikilink]]` 引用連結、懸停預覽、圖譜視圖                                                            |
 | **[Skills](.claude/skills/)**                                      | Agent 工作流         | 38                              | 引導式多工具工作流，加上 Claude Code / Codex / OpenClaw 共用學術寫作契約                               |
@@ -55,7 +55,7 @@
 | 安裝面              | 適合誰                                                        | 你會拿到什麼                                                                                                                                                                                         |
 | ------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **完整 repository** | 維護者、進階使用者、workflow 作者                             | 核心 `mdpaper` runtime、釘選 MCP 整合/子模組、38 個 skills、15 個 prompt workflows、跨 Agent harness、repo scripts、tests 與作者文件                                                                 |
-| **VSIX 擴充功能**   | 想直接用打包體驗的終端使用者                                  | `@mdpaper`、9 個 palette commands、compact-first `mdpaper` runtime（預設 12 工具 / 可切 118）、14 個 bundled skills、13 個 bundled prompt workflows、9 個 bundled agents，以及 LLM wiki 文件         |
+| **VSIX 擴充功能**   | 想直接用打包體驗的終端使用者                                  | `@mdpaper`、10 個 palette commands、compact-first `mdpaper` runtime（預設 12 工具 / 可切 118）、14 個 bundled skills、13 個 bundled prompt workflows、9 個 bundled agents，以及 LLM wiki 文件        |
 | **Agent Plugin**    | Copilot CLI / VS Code、Claude Code、Codex、Google Antigravity | 可攜式 [Agent Plugins](https://agent-plugins.org/) 套件：compact `mdpaper` 與五個協作 MCP（透過 `uvx`）、25 個研究 skills、9 個 Copilot + Antigravity agents、`mcp_config.json` 與 `rules/AGENTS.md` |
 
 也就是說：repository 是較寬的工程面；VSIX 是較收斂的終端使用者面。
