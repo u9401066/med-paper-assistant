@@ -32,6 +32,8 @@ def render_mermaid_png(figures_dir: Path, filename: str, source: str) -> tuple[P
             [cli, "-i", str(staged_source), "-o", str(staged_image), "-b", "white", "-s", "2"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=90,
             check=False,
         )

@@ -48,7 +48,7 @@ medical terms such as "remimazolam"/"ECMO", or abstracts) unless the user explic
 | `project_action(action="create"\|"list"\|"switch"\|"current"\|"update"\|"setup")` | Manage projects (`workflow_mode="manuscript"\|"library-wiki"`) |
 | `project_action(action="journal_profile"\|"source_materials"\|"record_asset_ingestion"\|"exemplar_usage")` | Phase 0/2.1 journal profile (20 built-in anesthesiology YAML presets) & asset intake |
 | `project_action(action="start_exploration"\|"convert_exploration")` | Browse papers before creating a formal project, then convert |
-| `project_action(action="create_canvas"\|"read_canvas"\|"snapshot_canvas", slug=..., filename=...)` | Create native draw.io XML with content, open the VS Code canvas for human edits, then snapshot the saved .drawio.png for review_asset and insert_figure |
+| `project_action(action="create_canvas"\|"read_canvas"\|"snapshot_canvas", slug=..., filename=...)` | Create native draw.io XML with content, open the VS Code canvas for human edits, then snapshot the saved .drawio.png for `analysis_action(action="review_asset"\|"insert_figure")` |
 | `project_action(action="render_flowchart", filename=..., content=..., slug=...)` | Render Mermaid source to a project PNG for review and insertion (local mmdc) |
 | `project_action(action="save_diagram"\|"list_diagrams")` | Save Draw.io source + rendered PNG/SVG diagrams |
 | `project_action(action="help")` | Return machine-readable schema of every `project_action` action |
