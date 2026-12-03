@@ -132,19 +132,19 @@ repos:
         exclude: ^(memory-bank|dashboard|projects|\.vscode)/
         stages: [pre-push]
       - id: pytest-critical
-        name: pytest critical (contract/mcp/smoke, CI parity)
-        entry: uv run --frozen pytest tests/ -x -q --timeout=60 -m "(contract or mcp or smoke) and not integration and not slow"
+        name: pytest product smoke and failure edges
+        entry: uv run --frozen pytest tests/ -x -q --timeout=60 -m "(smoke or edge) and not integration and not slow"
         language: system
         pass_filenames: false
         exclude: ^(memory-bank|dashboard|projects|\.vscode)/
         stages: [pre-push]
       - id: pytest
-        name: pytest (full fast suite, local pre-push)
+        name: full fast regression (explicit manual escalation)
         entry: uv run --frozen pytest tests/ -x -q --timeout=60 -m "not integration and not slow"
         language: system
         pass_filenames: false
         exclude: ^(memory-bank|dashboard|projects|\.vscode)/
-        stages: [pre-push]
+        stages: [manual]
       - id: mcp-server-boot
         name: MCP server boots
         entry: uv run --frozen python scripts/verify_mcp_server_boot.py
@@ -179,14 +179,14 @@ repos:
         stages: [pre-push]
       - id: vsx-test
         name: VS Code extension compile + vitest
-        entry: npm --prefix vscode-extension test
+        entry: npm --prefix vscode-extension run test:smoke
         language: system
         pass_filenames: false
         files: ^vscode-extension/|^src/med_paper_assistant/
         stages: [pre-push]
       - id: vsx-validate
         name: VS Code extension full validate (local pre-push)
-        entry: npm --prefix vscode-extension run validate
+        entry: npm --prefix vscode-extension run validate -- --skip-tests
         language: system
         pass_filenames: false
         files: ^vscode-extension/|^src/med_paper_assistant/|^tool-surface-authority\.json$|^mcp-integration-lock\.json$

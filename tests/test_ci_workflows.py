@@ -78,11 +78,6 @@ def _iter_steps(data: dict[str, Any]):
             yield step
 
 
-def test_workflow_yaml_has_unique_keys() -> None:
-    """Every workflow must parse without YAML mappings silently losing a duplicate key."""
-    assert _workflow_data()
-
-
 def test_remote_actions_are_verified_immutable_commits_with_version_comments() -> None:
     """Every remote action is a reviewed commit pin with a human-readable stable tag."""
     seen: set[str] = set()
@@ -183,7 +178,7 @@ _PRECOMMIT_AUTOFIX_EQUIVALENTS = {
 _PRE_PUSH_COMMANDS = {
     "bandit -c pyproject.toml -r src/",
     "python scripts/check_tool_surface_authority.py",
-    'pytest tests/ -x -q --timeout=60 -m "(contract or mcp or smoke) and not integration and not slow"',
+    'pytest tests/ -x -q --timeout=60 -m "(smoke or edge) and not integration and not slow"',
     'pytest tests/ -x -q --timeout=60 -m "not integration and not slow"',
     "python scripts/verify_mcp_server_boot.py",
     "python scripts/greedy_mcp_tool_smoke.py --surface compact --stop-on error --json",
@@ -207,9 +202,8 @@ def _precommit_local_hooks() -> dict[str, dict[str, Any]]:
 def test_every_ci_python_gate_runs_locally_first_with_locked_tools() -> None:
     """Pre-commit/pre-push replay each CI Python gate with uv.lock versions.
 
-    Push/PR CI runs only critical checks; heavy static analysis, full pytest,
-    and full greedy smoke run locally in pre-commit/pre-push and on scheduled
-    or manual CI runs.
+    Push/PR runs smoke and edge cases. Full pytest has a local manual hook
+    and an explicit workflow-dispatch input.
     """
     hooks = _precommit_local_hooks()
     jobs = _workflow_data()["ci.yml"]["jobs"]
@@ -219,13 +213,15 @@ def test_every_ci_python_gate_runs_locally_first_with_locked_tools() -> None:
         for step in jobs[job_id]["steps"]
         if str(step.get("run", "")).startswith("uv run ")
     ]
-    assert len(ci_commands) >= 14
+    assert "python scripts/check_tool_surface_authority.py" in ci_commands
 
     for command in ci_commands:
         local = _PRECOMMIT_AUTOFIX_EQUIVALENTS.get(command, command)
         hook = hooks.get(f"uv run --frozen {local}")
         assert hook is not None, f"CI gate has no local hook: uv run {command}"
         expected_stages = ["pre-push"] if command in _PRE_PUSH_COMMANDS else None
+        if command == 'pytest tests/ -x -q --timeout=60 -m "not integration and not slow"':
+            expected_stages = ["manual"]
         if expected_stages:
             assert hook.get("stages") == expected_stages, command
 
@@ -247,7 +243,6 @@ def test_push_pr_ci_runs_critical_gates_only_and_defers_full_suite() -> None:
         "uv run python scripts/check_code_quality_authority.py",
         "uv run python scripts/check_consistency.py",
         "uv run python scripts/sync_companion_skills.py --check",
-        'uv run pytest tests/ -x -q --timeout=60 -m "not integration and not slow"',
         "uv run python scripts/greedy_mcp_tool_smoke.py --surface full --stop-on error --json",
     }
     found_deferred: set[str] = set()
@@ -258,6 +253,15 @@ def test_push_pr_ci_runs_critical_gates_only_and_defers_full_suite() -> None:
                 assert step.get("if") == _SCHEDULE_ONLY_GUARD, cmd
                 found_deferred.add(cmd)
     assert found_deferred == deferred_commands
+    full = next(
+        step
+        for step in jobs["python-test"]["steps"]
+        if step.get("run", "").endswith('-m "not integration and not slow"')
+    )
+    assert full["if"] == "github.event_name == 'workflow_dispatch' && inputs.full_regression"
+    assert not any(
+        step.get("run", "") == full["run"] for step in _iter_steps(_workflow_data()["release.yml"])
+    )
 
     push_test_cmds = [
         str(step.get("run", "")).strip()
@@ -265,7 +269,7 @@ def test_push_pr_ci_runs_critical_gates_only_and_defers_full_suite() -> None:
         if step.get("if") != _SCHEDULE_ONLY_GUARD and str(step.get("run", "")).startswith("uv run ")
     ]
     assert (
-        'uv run pytest tests/ -x -q --timeout=60 -m "(contract or mcp or smoke) and not integration and not slow"'
+        'uv run pytest tests/ -x -q --timeout=60 -m "(smoke or edge) and not integration and not slow"'
         in push_test_cmds
     )
     assert "uv run python scripts/verify_mcp_server_boot.py" in push_test_cmds

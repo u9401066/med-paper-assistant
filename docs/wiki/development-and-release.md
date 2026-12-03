@@ -53,7 +53,7 @@ flowchart TB
 uv sync --frozen --all-groups
 uv run ruff check .
 uv run mypy src
-uv run pytest
+uv run pytest -m "(smoke or edge) and not integration and not slow"
 uv run pytest tests/ -q -m contract
 uv run pytest tests/ -q -m mcp
 uv run pytest tests/ -q -m smoke
@@ -79,15 +79,15 @@ uv run mkdocs build --strict
 
 ## CI tiers
 
-驗證分成五層：日常開發只跑受影響模組的 targeted tests，完整檢驗放在本機 pre-commit／pre-push；push／PR 的 CI 僅執行最關鍵把關。
+驗證分成五層：日常開發只跑受影響模組的 targeted tests，格式與契約在 pre-commit 檢查，產品路徑與失敗邊界在 pre-push 驗證；push／PR 的 CI 僅執行最關鍵把關。
 
-| 層級       | 觸發                                       | 內容                                                                                                                                                                       | 典型耗時   |
-| ---------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 開發迴圈   | 本機迭代                                   | 只跑變更模組對應的 targeted `pytest`／`vitest`；非跨層重構或發布不跑全量                                                                                                   | 數秒       |
-| commit     | `git commit`（pre-commit）                 | Prettier Markdown、ruff check/format、mypy、vulture、plugin／companion drift、code-quality ratchet、`check_consistency.py`、VSX bundle drift、npm lock                     | ≈15 秒     |
-| pre-push   | `git push`（pre-commit `pre-push`）        | Bandit、tool-surface authority、關鍵與全量快速 pytest、MCP boot、greedy compact／full smoke、VSX lint／test／validate、Dashboard lint、docs structure check                | ≈3 分鐘    |
-| CI（關鍵） | push／PR 到 `master`                       | `Detect Changed Areas` 僅跑關鍵 gate：`ruff check`、`bandit`、authority／plugin drift、`contract\|mcp\|smoke` 測試、MCP boot、compact smoke、VSX compile／test、docs check | 依變更而定 |
-| 全量／發布 | 每週一 cron、`workflow_dispatch`、`v*` tag | `ci.yml` 全部 job 與 deferred 步驟 + 三平台 smoke；`release.yml` 自帶完整 gate，不依賴先前 CI 結果                                                                         | 全量       |
+| 層級       | 觸發                                       | 內容                                                                                                                                                              | 典型耗時   |
+| ---------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 開發迴圈   | 本機迭代                                   | 只跑變更模組對應的 targeted `pytest`／`vitest`；非跨層重構或發布不跑全量                                                                                          | 數秒       |
+| commit     | `git commit`（pre-commit）                 | Prettier Markdown、ruff check/format、mypy、vulture、plugin／companion drift、code-quality ratchet、`check_consistency.py`、VSX bundle drift、npm lock            | ≈15 秒     |
+| pre-push   | `git push`（pre-commit `pre-push`）        | Bandit、tool-surface authority、產品 smoke／edge pytest、MCP boot、greedy compact／full smoke、VSX lint／test／validate、Dashboard lint、docs structure check     | ≈3 分鐘    |
+| CI（關鍵） | push／PR 到 `master`                       | `Detect Changed Areas` 僅跑關鍵 gate：`ruff check`、`bandit`、authority／plugin drift、`smoke\|edge` 測試、MCP boot、compact smoke、VSX compile／test、docs check | 依變更而定 |
+| 平台／發布 | 每週一 cron、`workflow_dispatch`、`v*` tag | 三平台與安裝 smoke。tag 依 SHA 重用已成功的外部 archive 證據；完整 Python 回歸只在手動選取 `full_regression` 時執行                                               | 全量       |
 
 安裝本機 hooks（只需一次）：
 
@@ -221,3 +221,5 @@ hash 不同或只完成上傳但仍無法公開驗證時，job 都維持失敗�
 | Community health       | 本變更   | 維護 `CITATION.cff`、`CODE_OF_CONDUCT.md`、`SECURITY.md`；後續加入 issue-form schema 與 support policy                                                                                                     |
 
 遠端治理變更必須保留 before/after API output、rollback 方法與執行者；未取得明確授權時，文件 PR 不得偷偷改 description、topics、labels、ruleset 或 Pages 設定。本次同步依使用者明確要求執行，rollback 可用 `gh repo edit` 還原 description/topics，labels 則逐項更新或刪除。
+
+本機需要全量 Python 回歸時執行 `uv run pre-commit run pytest --hook-stage manual --all-files`。GitHub 的 CI 手動入口可勾選 `full_regression`。一般 commit 先在本機合併驗證，完成數個邏輯提交後一次推送 `master`，再由發布腳本推標籤。

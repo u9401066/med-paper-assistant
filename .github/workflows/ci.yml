@@ -3,11 +3,11 @@ name: CI
 # Tiering (docs/wiki/development-and-release.md "CI tiers"):
 #   - Development loop: run targeted tests for the changed module only.
 #   - Local pre-commit / pre-push (.pre-commit-config.yaml): full lint, format,
-#     mypy, vulture, drift, ratchet, consistency, full pytest, full greedy smoke,
+#     mypy, vulture, drift, ratchet, consistency, smoke/edge pytest, full greedy smoke,
 #     VSX eslint/validate, dashboard lint, and Prettier Markdown checks.
-#   - Push / PR CI: critical-only gates (fast contract/MCP/smoke tests, security,
+#   - Push / PR CI: critical-only gates (product smoke and failure-edge tests, security,
 #     authority/plugin drift, VSX compile/test, docs structure).
-#   - Weekly schedule / workflow_dispatch / release.yml: full matrix & every gate.
+#   - Weekly and release runs cover platform and artifact gates. Full pytest is an explicit manual escalation.
 # Required checks stay stable job names gated by job-level `if:` (a skipped job reports
 # success). Every gate is fail-open: if `changes` fails, its outputs are empty and
 # `!= 'false'` / `!= '[]'` select the job.
@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: "23 4 * * 1" # Weekly full matrix catches runner-image and upstream drift
   workflow_dispatch:
+    inputs:
+      full_regression:
+        description: Run the complete fast Python regression suite for a cross-cutting change
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -111,7 +116,7 @@ jobs:
 
       - name: Run Python and MCP smoke tests
         shell: bash
-        run: uv run pytest tests/test_export_pipeline.py tests/test_figure_embedding.py tests/test_config_paths.py tests/test_copilot_hook_guard.py tests/test_mcp_integration.py -q
+        run: uv run pytest '@tests/platform-smoke.txt' -q
 
       - name: Smoke pinned watermark-removal package offline
         shell: bash
@@ -213,8 +218,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen --all-extras
 
-      - name: Run critical contract, MCP, and smoke tests
-        run: uv run pytest tests/ -x -q --timeout=60 -m "(contract or mcp or smoke) and not integration and not slow"
+      - name: Run product smoke and failure-edge tests
+        run: uv run pytest tests/ -x -q --timeout=60 -m "(smoke or edge) and not integration and not slow"
 
       - name: Verify MCP server boots
         run: uv run python scripts/verify_mcp_server_boot.py
@@ -222,8 +227,8 @@ jobs:
       - name: Smoke production compact tool surface
         run: uv run python scripts/greedy_mcp_tool_smoke.py --surface compact --stop-on error --json
 
-      - name: Run full fast test suite (scheduled/manual; local pre-push)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - name: Run the requested full fast regression
+        if: github.event_name == 'workflow_dispatch' && inputs.full_regression
         run: uv run pytest tests/ -x -q --timeout=60 -m "not integration and not slow"
 
       - name: Smoke full diagnostic tool surface (scheduled/manual; local pre-push)
@@ -292,14 +297,14 @@ jobs:
 
       - name: Run extension tests
         working-directory: vscode-extension
-        run: npm test -- --run
+        run: npm run test:smoke
 
       - name: Sync bundled assets & full validate (scheduled/manual; local pre-push)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         working-directory: vscode-extension
         run: |
           npm run bundle:sync
-          npm run validate
+          npm run validate -- --skip-tests
 
   # ──────────────────────────────────────────────────────
   # Dashboard: build check

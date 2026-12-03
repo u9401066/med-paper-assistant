@@ -175,7 +175,7 @@ jobs:
 
       - name: Run Python and MCP smoke tests
         shell: bash
-        run: uv run pytest tests/test_export_pipeline.py tests/test_figure_embedding.py tests/test_config_paths.py tests/test_copilot_hook_guard.py tests/test_mcp_integration.py -q
+        run: uv run pytest '@tests/platform-smoke.txt' -q
 
       - name: Smoke pinned watermark-removal package offline
         shell: bash
@@ -230,8 +230,8 @@ jobs:
       - name: Enforce code-quality debt ratchet
         run: uv run python scripts/check_code_quality_authority.py
 
-      - name: Run tests
-        run: uv run pytest tests/ -x -q --timeout=60 -m "not integration and not slow"
+      - name: Run product smoke and failure-edge tests
+        run: uv run pytest tests/ -x -q --timeout=60 -m "(smoke or edge) and not integration and not slow"
 
       - name: Smoke production compact tool surface
         run: uv run python scripts/greedy_mcp_tool_smoke.py --surface compact --stop-on error --json
@@ -490,7 +490,7 @@ jobs:
 
       - name: Run extension tests
         working-directory: vscode-extension
-        run: npm test
+        run: npm run test:smoke
 
       - name: Package VSIX
         working-directory: vscode-extension

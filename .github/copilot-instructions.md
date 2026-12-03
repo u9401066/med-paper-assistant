@@ -113,7 +113,7 @@ Pipeline 定義「何時」、Skill 定義「如何」、Hook 定義「品質」
 
 ## 開發測試與 CI 原則
 
-日常開發僅跑受影響模組的 targeted tests，除非跨層核心重構、pre-push 或發布驗證才跑全量 suite；push/PR CI 只跑最關鍵把關，完整檢查位於 `.pre-commit-config.yaml` 與排程／發布流程。
+開發期用能辨識退化的 smoke／edge。提交與推送依 `.pre-commit-config.yaml` 驗證。tag 由 GitHub 驗證平台與安裝，跨層退化需要全量 Python 回歸時使用 `full_regression` 手動入口。
 
 ## 回應風格
 

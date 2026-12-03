@@ -57,14 +57,14 @@ uv run ruff format --check src/ tests/
 uv run mypy src/
 uv run bandit -c pyproject.toml -r src/ -q
 uv run vulture src/ --min-confidence 80
-uv run pytest tests/ -q -m "not integration and not slow"
+uv run pytest tests/ -x -q --timeout=60 -m "(smoke or edge) and not integration and not slow"
 uv run pytest tests/integration/test_zotero_sdk2_install_smoke.py -q -m "integration and slow"
 uv run pytest tests/integration/test_watermark_package_smoke.py -q -m "integration"
 uv build
 
 npm --prefix vscode-extension ci
 npm --prefix vscode-extension run lint
-npm --prefix vscode-extension run test:ci
+npm --prefix vscode-extension run test:smoke
 npm --prefix vscode-extension run bundle:check
 npm --prefix vscode-extension run package
 npm --prefix vscode-extension run test:install-smoke

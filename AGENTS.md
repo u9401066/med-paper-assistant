@@ -184,8 +184,8 @@ uv 優先。`pyproject.toml` + `uv.lock`。禁止全域安裝。詳見 `.github/
 ### 測試與 CI 分層紀律
 
 - **開發期**：只執行與本次變更直接相關的 **targeted tests**；**除非跨層核心重構、pre-push 或發布前驗證，否則不跑全量 test suite**。
-- **Pre-commit / Pre-push**（`.pre-commit-config.yaml`）：承擔完整本機品質把關（格式化、lint、mypy、vulture、drift、ratchet、consistency、全量 pytest、full greedy smoke、VSX validate）。
-- **CI（`.github/workflows/ci.yml`）**：一般 push / PR **僅跑最關鍵檢查**（`ruff check`、`bandit`、plugin/tool-surface authority、關鍵 `contract|mcp|smoke` 測試、MCP boot、compact smoke、VSX compile/test、docs structure）；全量檢查於每週排程、`workflow_dispatch` 與 `release.yml` 執行。
+- **Pre-commit / Pre-push**（`.pre-commit-config.yaml`）：承擔完整本機品質把關（格式化、lint、mypy、vulture、drift、ratchet、consistency、smoke／edge pytest、full greedy smoke、VSX validate）。
+- **CI（`.github/workflows/ci.yml`）**：一般 push / PR **僅跑最關鍵檢查**（`ruff check`、`bandit`、plugin/tool-surface authority、實際產品 smoke 與失敗／復原 edge 測試、MCP boot、compact smoke、VSX compile/test、docs structure）；每週與發版驗證平台及安裝。只有跨層改動需要擴大回歸時，手動勾選 `full_regression` 或執行本機 manual hook。
 
 ---
 

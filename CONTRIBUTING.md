@@ -62,7 +62,7 @@ source .venv/bin/activate  # Linux/Mac
 uv run pre-commit install
 ```
 
-CI on push/PR runs **critical gates only** (ruff check, bandit, authority/plugin drift, critical `contract|mcp|smoke` tests, MCP boot, compact smoke, VSX compile/test, docs structure). Formatting, mypy, vulture, ratchet, consistency, full pytest, full greedy smoke, and VSX validate live in local pre-commit/pre-push hooks plus scheduled and release runs; see [CI tiers](docs/wiki/development-and-release.md#ci-tiers).
+Pre-commit checks formatting, types, drift and consistency. Push/PR CI exercises product smoke, failure edges, security, MCP boot and relevant installers. Platform jobs replay the cases in `tests/platform-smoke.txt`. Request full regression explicitly when a cross-cutting change warrants it. [CI tiers](docs/wiki/development-and-release.md#ci-tiers).
 
 #### 3. Create a Branch
 
@@ -124,22 +124,22 @@ def save_reference(pmid: str, download_pdf: bool = True) -> str:
 
 ### Testing
 
-During normal development, run **targeted tests for the area you changed** first. Reserve the full fast suite for cross-cutting refactors, `pre-push`, or pre-release verification.
+During normal development, run **targeted tests for the area you changed** first. Use the manual full regression for cross-cutting changes that need wider coverage.
 
 ```bash
 # Development loop: targeted tests for the changed module
 uv run pytest tests/test_project_manager.py -q
 
-# Critical contract / MCP / smoke subset (matches push/PR CI)
-uv run pytest tests/ -x -q -m "(contract or mcp or smoke) and not integration and not slow"
+# Product smoke and failure edges (matches push/PR CI)
+uv run pytest tests/ -x -q -m "(smoke or edge) and not integration and not slow"
 
-# Full fast suite (run on pre-push or when cross-cutting changes require it)
+# Full fast suite (explicit escalation for a cross-cutting change)
 uv run pytest tests/ -x -q -m "not integration and not slow"
 
 # Run the repository pre-commit gate (commit tier: format, lint, mypy, vulture, drift, ratchet)
 uv run pre-commit run --all-files
 
-# Run the pre-push tier (bandit, authority, full pytest, MCP boot, greedy smokes, VSX validate)
+# Run the pre-push tier (bandit, authority, smoke/edge tests, MCP boot, greedy smokes, VSX validate)
 uv run pre-commit run --all-files --hook-stage pre-push
 ```
 
@@ -268,8 +268,7 @@ source .venv/bin/activate  # Linux/Mac
 uv run pre-commit install
 ```
 
-push / PR 的 CI **僅執行最關鍵把關**（ruff check、bandit、authority/plugin drift、關鍵 `contract|mcp|smoke` 測試、MCP boot、compact smoke、VSX compile/test 與 docs structure）；格式化、mypy、vulture、ratchet、consistency、全量 pytest、full greedy smoke 與 VSX validate 放在本地 pre-commit / pre-push hooks 及排程／發布流程；詳見
-[CI tiers](docs/wiki/development-and-release.md#ci-tiers)。
+pre-commit 負責格式、型別、鏡像及一致性。push／PR 驗證 smoke、失敗邊界、安全、MCP 啟動和適用的安裝路徑。三平台共用 `tests/platform-smoke.txt`。跨層變更需要完整 Python 回歸時，可透過手動入口啟用。[CI 分層](docs/wiki/development-and-release.md#ci-tiers)
 
 #### 3. 建立分支
 
@@ -331,22 +330,22 @@ def save_reference(pmid: str, download_pdf: bool = True) -> str:
 
 ### 測試
 
-日常開發請以**本次修改對應的 targeted tests** 為主；只有在跨層核心重構、`pre-push` 或發布前驗證時才執行全量測試。
+日常開發依本次變更選擇 smoke／edge。跨層變更需要更廣覆蓋時再手動執行全量回歸。
 
 ```bash
 # 開發迴圈：僅跑修改模組對應測試
 uv run pytest tests/test_project_manager.py -q
 
-# 關鍵契約／MCP／smoke 子集（與 push/PR CI 對齊）
-uv run pytest tests/ -x -q -m "(contract or mcp or smoke) and not integration and not slow"
+# 產品 smoke 與失敗邊界（與 push/PR CI 對齊）
+uv run pytest tests/ -x -q -m "(smoke or edge) and not integration and not slow"
 
-# 全量快速測試（於 pre-push 或跨層變動必要時執行）
+# 全量快速測試（跨層變動必要時明確啟用）
 uv run pytest tests/ -x -q -m "not integration and not slow"
 
 # 執行 repository pre-commit gate（commit 層：格式、lint、mypy、vulture、drift、ratchet）
 uv run pre-commit run --all-files
 
-# 執行 pre-push 層（bandit、authority、全量 pytest、MCP boot、greedy smoke、VSX validate）
+# 執行 pre-push 層（bandit、authority、smoke／edge pytest、MCP boot、greedy smoke、VSX validate）
 uv run pre-commit run --all-files --hook-stage pre-push
 ```
 

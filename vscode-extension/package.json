@@ -345,6 +345,7 @@
     "pretest": "npm run compile",
     "test": "vitest run",
     "test:ci": "npm run compile && vitest run",
+    "test:smoke": "npm run compile && vitest run src/test/extensionHostSmoke.test.ts src/test/packaging.test.ts src/test/uvManager.test.ts src/test/workflows.test.ts",
     "test:install-smoke": "node ./scripts/install-smoke.cjs",
     "test:watch": "vitest",
     "lint": "eslint src --ext ts",
