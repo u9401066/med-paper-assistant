@@ -2296,6 +2296,41 @@ class TestCheckReviewCompleted:
         assert passed
         assert "quality_met" in details
 
+    @pytest.mark.parametrize("tool", ["export_docx", "export_pdf"])
+    def test_tracked_manuscript_export_honors_complete_phase_seven(
+        self, validator, project_dir, tool
+    ):
+        from med_paper_assistant.domain.value_objects.manuscript_claim import ManuscriptClaim
+        from med_paper_assistant.infrastructure.persistence.manuscript_readthrough import (
+            ManuscriptReadthrough,
+        )
+        from med_paper_assistant.interfaces.mcp.tools.export.pandoc_export_helpers import (
+            _pre_export_gate_error,
+        )
+
+        _add_prerequisites(project_dir, 7)
+        _complete_review_loop(project_dir, rounds=2)
+        draft = project_dir / "drafts" / "manuscript.md"
+        ManuscriptReadthrough(project_dir).record(
+            ManuscriptClaim(
+                claim_id="scope",
+                question="Who was included?",
+                answer="Under review.",
+                relation="unresolved",
+                limitation="Awaiting source records.",
+                sources=[],
+                sections=["Results"],
+            ),
+            None,
+        )
+        assert validator.validate_phase(7).passed
+        assert _pre_export_gate_error(tool, str(draft), str(project_dir), draft.name) is None
+        (project_dir / ".audit" / "concept-review.yaml").unlink()
+        assert validator._check_review_completed()[0]
+        assert not validator.validate_phase(7).passed
+        error = _pre_export_gate_error(tool, str(draft), str(project_dir), draft.name)
+        assert error and "concept-review.yaml" in error
+
     def test_quality_met_does_not_require_crypto_backend(self, validator, project_dir, monkeypatch):
         _complete_review_loop(project_dir, rounds=2)
 

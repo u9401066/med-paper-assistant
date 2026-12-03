@@ -115,3 +115,5 @@ The earlier period has 35 attendances among 50 appointments. Correcting the late
 | protocol.txt | `871b4f81f9265796863d650f59cb38839099a12a665f55b1d294b40032df0312` |
 | manuscript.md | `f87d538acbf3c820551780b2fb5f203e56a41cb8ccdf004d01c0c54bcde10fb2` |
 | uv.lock | `926d8c6718de3ef0a434f16897764f92ee4b183f9451f149a8168347b7dd9994` |
+
+For projects using claim tracking, Word and PDF both run the full Phase 7 gate. Two completed review rounds can still leave the research concept in revision. The normal export must return the same outstanding prerequisite as the pipeline. Run `uv run pytest tests/test_pipeline_gate.py -k tracked_manuscript_export` for the positive and negative cases.

@@ -6,6 +6,7 @@ import hashlib
 from datetime import datetime, timedelta
 from typing import Any
 
+from med_paper_assistant.domain.paper_types import PAPER_TYPES, get_concept_requirements
 from med_paper_assistant.infrastructure.external.approval_signatures import (
     CONCEPT_APPROVAL_SCHEMA,
 )
@@ -87,6 +88,14 @@ class ConceptReviewMixin(GateBase):
             return "concept approval timestamp is invalid"
         return None
 
+    @staticmethod
+    def _reviewed_paper_type(review: dict[str, Any]) -> str | None:
+        """Older concept reviews may predate the recorded validation profile."""
+        metadata = review.get("metadata")
+        basis = metadata.get("based_on") if isinstance(metadata, dict) else None
+        paper_type = basis.get("paper_type") if isinstance(basis, dict) else None
+        return paper_type if isinstance(paper_type, str) else None
+
     def _concept_review_is_complete(self, review: dict[str, Any]) -> tuple[bool, str]:
         """Check whether concept-review.yaml contains the minimum planning contract."""
         if not review:
@@ -103,7 +112,17 @@ class ConceptReviewMixin(GateBase):
             return False, "missing research_question block"
         if not isinstance(protected_content, dict):
             return False, "missing protected_content block"
-        if not isinstance(claims_required, list) or not claims_required:
+        paper_type = self._get_paper_type_from_profile()
+        required = get_concept_requirements(
+            paper_type if paper_type in PAPER_TYPES else "original-research"
+        ).core_required
+        reviewed_type = self._reviewed_paper_type(review)
+        if reviewed_type and reviewed_type != paper_type:
+            return False, "concept review belongs to a different paper type"
+        requires_locked_claims = "novelty_statement" in required or "selling_points" in required
+        if not isinstance(claims_required, list) or (
+            requires_locked_claims and not claims_required
+        ):
             return False, "missing claims_required"
 
         canonical_question = str(research_question.get("canonical_question", "")).strip()
@@ -117,9 +136,9 @@ class ConceptReviewMixin(GateBase):
             return False, "research question is empty"
         if readiness not in {"ready", "revise", "blocked"}:
             return False, "invalid readiness"
-        if not novelty_present:
+        if "novelty_statement" in required and not novelty_present:
             return False, "novelty statement not locked"
-        if not selling_points_present:
+        if "selling_points" in required and not selling_points_present:
             return False, "selling points not locked"
 
         return True, f"ready={readiness}, claims={len(claims_required)}"

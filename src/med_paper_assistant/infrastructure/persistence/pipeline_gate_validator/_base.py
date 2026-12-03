@@ -94,15 +94,22 @@ class GateBase:
         return self._project_dir / "concept.md"
 
     def _get_paper_type_from_profile(self) -> str:
-        """Read paper.type from journal-profile.yaml (default: 'original-research')."""
+        """Use the journal override, then the saved project's paper type."""
         jp_path = self._project_dir / "journal-profile.yaml"
         if jp_path.is_file():
             try:
                 with open(jp_path, encoding="utf-8") as f:
                     profile = yaml.safe_load(f) or {}
-                return profile.get("paper", {}).get("type", "original-research")
+                override = profile.get("paper", {}).get("type")
+                if isinstance(override, str) and override.strip():
+                    return override.strip()
             except Exception:
                 logger.warning("Failed to read paper type from journal-profile.yaml")
+        project_json = self._project_dir / "project.json"
+        if project_json.is_file():
+            project = read_json_value(project_json)
+            if isinstance(project, dict) and project.get("paper_type"):
+                return str(project["paper_type"])
         return "original-research"
 
     def _resolve_min_references(self, paper_type: str) -> int:

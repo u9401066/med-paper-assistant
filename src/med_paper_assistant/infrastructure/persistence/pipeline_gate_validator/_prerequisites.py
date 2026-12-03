@@ -98,7 +98,7 @@ class PrerequisitesMixin(ExportIntegrityMixin):
             description=f"References from Phase 2 (min {min_refs} for {paper_type})",
             passed=ref_count >= min_refs,
             details=f"{ref_count}/{min_refs} references"
-            if ref_count > 0
+            if ref_count > 0 or min_refs == 0
             else "No references — complete Phase 2 first",
             severity="CRITICAL",
         )

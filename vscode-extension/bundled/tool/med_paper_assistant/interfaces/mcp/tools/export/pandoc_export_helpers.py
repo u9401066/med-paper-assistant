@@ -7,6 +7,9 @@ from typing import Any, NamedTuple
 from med_paper_assistant.infrastructure.persistence.manuscript_readthrough import (
     ManuscriptReadthrough,
 )
+from med_paper_assistant.infrastructure.persistence.pipeline_gate_validator import (
+    PipelineGateValidator,
+)
 from med_paper_assistant.infrastructure.services.drafter import normalize_draft_filename
 from med_paper_assistant.shared.path_guard import normalize_relative_filename, resolve_child_path
 
@@ -75,10 +78,6 @@ def _run_pre_export_review_gate(project_dir: str) -> str | None:
     Returns:
         None if review is complete; error message string if not.
     """
-    from med_paper_assistant.infrastructure.persistence.pipeline_gate_validator import (
-        PipelineGateValidator,
-    )
-
     validator = PipelineGateValidator(project_dir=Path(project_dir))
     passed, details = validator._check_review_completed()
     if passed:
@@ -180,9 +179,10 @@ def _pre_export_gate_error(
         return gate_error
 
     readthrough = ManuscriptReadthrough(Path(project_dir))
+    cards = readthrough.inspect(filename=Path(draft_path).name)
     outdated = [
         f"{card['claim_id']} ({link['section']}/{link['slot']})"
-        for card in readthrough.inspect(filename=Path(draft_path).name)
+        for card in cards
         for link in card["passages"]
         if card["source_issues"] or link["status"] != "current"
     ]
@@ -193,7 +193,17 @@ def _pre_export_gate_error(
             + ". Reread the source and paragraph with draft_action(action='manuscript') before exporting."
         )
 
-    review_error = _run_pre_export_review_gate(project_dir)
+    review_error: str | None
+    if cards:
+        gate = PipelineGateValidator(Path(project_dir)).validate_phase(7)
+        if gate.passed:
+            return None
+        failures = "\n".join(
+            f"- {check.name} — {check.details}" for check in gate.critical_failures
+        )
+        review_error = f"❌ Export blocked. Review loop or Phase 7 prerequisites require attention.\n{failures}"
+    else:
+        review_error = _run_pre_export_review_gate(project_dir)
     if review_error:
         log_tool_error(tool_name, Exception("Review gate failed"), {"draft": draft_filename})
         return review_error

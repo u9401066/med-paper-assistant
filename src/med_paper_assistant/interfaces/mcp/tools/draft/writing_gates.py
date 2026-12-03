@@ -10,7 +10,10 @@ import re
 from pathlib import Path
 from typing import Any, Optional
 
-from med_paper_assistant.domain.paper_types import check_writing_prerequisites
+from med_paper_assistant.domain.paper_types import (
+    check_writing_prerequisites,
+    get_concept_requirements,
+)
 from med_paper_assistant.infrastructure.persistence.writing_hooks._constants import (
     DEFAULT_MIN_REFERENCES,
     DEFAULT_MINIMUM_REFERENCES,
@@ -30,22 +33,23 @@ _NO_CONCEPT_MESSAGE = (
     "No concept.md found for current project.\n"
     "You must create and validate a concept file first:\n\n"
     "1. Use `/mdpaper.concept` to develop your research concept\n"
-    "2. Fill in 🔒 NOVELTY STATEMENT\n"
-    "3. Fill in 🔒 KEY SELLING POINTS (at least 3)\n"
-    '4. Run `validation_action(action="concept", filename="concept.md")` to verify\n\n'
+    "2. Complete the required sections for the project's paper type.\n"
+    '3. Run `validation_action(action="concept", filename="concept.md")` to verify\n\n'
     "Draft writing is blocked until concept.md exists."
 )
 
 
-def _missing_section_message(novelty_section: Any, selling_section: Any) -> Optional[str]:
-    if not novelty_section or not novelty_section.has_content:
+def _missing_section_message(
+    novelty_section: Any, selling_section: Any, required: list[str]
+) -> Optional[str]:
+    if "novelty_statement" in required and (not novelty_section or not novelty_section.has_content):
         return (
             "❌ **MISSING REQUIRED SECTION**\n\n"
             "🔒 NOVELTY STATEMENT is empty.\n"
             "Please fill in your research novelty before writing drafts."
         )
 
-    if not selling_section or not selling_section.has_content:
+    if "selling_points" in required and (not selling_section or not selling_section.has_content):
         return (
             "❌ **MISSING REQUIRED SECTION**\n\n"
             "🔒 KEY SELLING POINTS is empty.\n"
@@ -80,13 +84,19 @@ def _enforce_concept_validation(require_novelty: bool = True) -> tuple:
 
     Note: Novelty score is advisory. Low score returns warning, not block.
     """
+    from med_paper_assistant.infrastructure.persistence import get_project_manager
+
     concept_path = get_concept_path()
 
     if not concept_path or not os.path.exists(concept_path):
         return (False, _NO_CONCEPT_MESSAGE, {})
 
+    info = get_project_manager().get_project_info()
+    paper_type = (info or {}).get("paper_type") or "original-research"
+    required = get_concept_requirements(paper_type).core_required
     result = _concept_validator.validate(
         concept_path,
+        paper_type=paper_type,
         run_novelty_check=require_novelty,
         run_consistency_check=True,
         force_refresh=False,
@@ -103,10 +113,14 @@ def _enforce_concept_validation(require_novelty: bool = True) -> tuple:
     }
 
     # Check structural requirements (these ARE blocking)
-    missing_message = _missing_section_message(novelty_section, selling_section)
+    missing_message = _missing_section_message(novelty_section, selling_section, required)
     if missing_message is not None:
         return (False, missing_message, {})
 
+    if not result.structure_valid:
+        return False, "❌ **MISSING REQUIRED SECTION**\n\n" + "\n".join(result.errors), {}
+    if "novelty_statement" not in required:
+        return True, f"Concept requirements satisfied for {paper_type}.", protected_content
     return _novelty_outcome(result.novelty_average, protected_content)
 
 

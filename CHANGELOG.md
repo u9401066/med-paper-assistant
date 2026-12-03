@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.4.0] - 2026-12-03
 
+- A tracked manuscript must pass the same Phase 7 prerequisites for Word and PDF as it does in the writing pipeline. Student papers, theses and other profiles use their own required concept sections when writing a draft.
 - Write a manuscript with one coding agent using a read-through in reader order, section briefs, paragraph reverse outlines and a concrete next writing task.
 - Register a supported, partial, contrary or unresolved answer with exact source passages. Link each use in the saved draft to a versioned claim and paragraph. DOCX/PDF export rechecks existing links when sources or prose change.
 - Results and Discussion prompts now elicit contrary evidence and preserve the limits of the study. The existing lexical coherence score describes its scope.

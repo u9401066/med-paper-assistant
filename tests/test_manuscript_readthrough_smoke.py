@@ -8,6 +8,9 @@ from typing import Any
 
 import pytest
 
+from med_paper_assistant.infrastructure.persistence.pipeline_gate_validator import (
+    PipelineGateValidator,
+)
 from med_paper_assistant.infrastructure.persistence.project_manager import _reset_project_manager
 from med_paper_assistant.interfaces.mcp.server import create_server
 from med_paper_assistant.interfaces.mcp.tools.export.pandoc_export_helpers import (
@@ -159,3 +162,39 @@ async def test_one_writer_full_paper_and_revision(surface, monkeypatch, tmp_path
     # Clearing the linked-evidence warning must still leave the ordinary review gate in effect.
     export_error = _pre_export_gate_error("export_docx", str(saved), str(project), saved.name)
     assert export_error and "Review loop" in export_error
+
+
+@pytest.mark.asyncio
+async def test_student_paper_writes_against_its_own_concept_requirements(monkeypatch, tmp_path):
+    monkeypatch.setenv("MEDPAPER_BASE_DIR", str(tmp_path))
+    _reset_project_manager()
+    server = create_server(tool_surface="compact")
+    await server.call_tool(
+        "project_action", {"action": "create", "name": "Teaching", "paper_type": "student-paper"}
+    )
+    project = tmp_path / "projects" / "teaching"
+    (project / "journal-profile.yaml").write_text(
+        "references:\n  minimum_reference_limits:\n    student-paper: 0\n", encoding="utf-8"
+    )
+    question = "## Research Question\nHow did observed attendance within thirty days differ between consecutive scheduling periods at the same clinic?"
+    concept = project / "concept.md"
+    background = "## Background\nA student is interpreting two periods of appointment counts collected during changes to booking procedures and appointment reminders. The assignment asks for a descriptive comparison and an explanation of what the aggregate records leave uncertain."
+    concept.write_text(f"# Teaching\n\n{background}\n\n{question}\n", encoding="utf-8")
+    await server.call_tool("validation_action", {"action": "concept", "project": "teaching"})
+    gates = PipelineGateValidator(project)
+    assert gates._get_paper_type_from_profile() == "student-paper"
+    assert gates._prereq_references().passed
+    assert gates._concept_review_is_actionable()[0]
+    research = PipelineGateValidator(tmp_path / "original")
+    assert not research._concept_review_is_complete(gates._load_concept_review())[0]
+    args = {
+        "action": "write",
+        "project": "teaching",
+        "filename": "manuscript.md",
+        "content": "# Teaching\n\n## Introduction\n\nWe examine a scheduling change.",
+    }
+    await server.call_tool("draft_action", args)
+    assert (project / "drafts" / "manuscript.md").is_file()
+    concept.write_text(f"# Teaching\n\n{question}\n", encoding="utf-8")
+    with pytest.raises(Exception, match="MISSING REQUIRED SECTION"):
+        await server.call_tool("draft_action", args)

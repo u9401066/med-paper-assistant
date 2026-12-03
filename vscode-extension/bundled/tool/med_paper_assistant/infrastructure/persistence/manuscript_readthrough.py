@@ -46,7 +46,13 @@ class ManuscriptReadthrough:
         return issues
 
     def link(
-        self, claim_id: str, version: int, filename: str, section: str, slot: str, quote: str,
+        self,
+        claim_id: str,
+        version: int,
+        filename: str,
+        section: str,
+        slot: str,
+        quote: str,
         retire_reason: str = "",
     ) -> dict[str, Any]:
         self.documents.refresh()
@@ -55,8 +61,15 @@ class ManuscriptReadthrough:
         key = section_key(section)
         if card is None or card["version"] != version:
             raise ValueError("Read the current claim and supply its claim_id and version.")
-        prior = next((row for row in links if (row["id"], row["filename"], row["section"], row["slot"])
-                      == (claim_id, filename, key, slot)), None)
+        prior = next(
+            (
+                row
+                for row in links
+                if (row["id"], row["filename"], row["section"], row["slot"])
+                == (claim_id, filename, key, slot)
+            ),
+            None,
+        )
         if retire_reason:
             return self._retire(prior, version, retire_reason)
         if key not in card["sections"] and not (prior and prior["paragraph_sha256"]):
@@ -80,11 +93,29 @@ class ManuscriptReadthrough:
         if not prior:
             raise ValueError("Choose an existing passage slot to retire.")
         if prior["paragraph_sha256"] and self._passage_status(prior, prior["version"]) == "current":
-            raise ValueError("The linked paragraph is unchanged. Revise or remove the claim from the draft first.")
-        if not prior["paragraph_sha256"] and (prior["version"] != version or prior["quote"] != reason):
+            raise ValueError(
+                "The linked paragraph is unchanged. Revise or remove the claim from the draft first."
+            )
+        if not prior["paragraph_sha256"] and (
+            prior["version"] != version or prior["quote"] != reason
+        ):
             raise ValueError("This passage slot is already retired.")
-        self.store.link(prior["id"], version, prior["filename"], prior["section"], prior["slot"], reason, "", prior["seq"])
-        return {"claim_id": prior["id"], "version": version, "slot": prior["slot"], "retired_reason": reason}
+        self.store.link(
+            prior["id"],
+            version,
+            prior["filename"],
+            prior["section"],
+            prior["slot"],
+            reason,
+            "",
+            prior["seq"],
+        )
+        return {
+            "claim_id": prior["id"],
+            "version": version,
+            "slot": prior["slot"],
+            "retired_reason": reason,
+        }
 
     def _passage_status(self, link: dict[str, Any], version: int) -> str:
         try:
