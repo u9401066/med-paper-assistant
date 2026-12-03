@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from med_paper_assistant.infrastructure.persistence.manuscript_readthrough import (
+    ManuscriptReadthrough,
+)
 from med_paper_assistant.infrastructure.services.drafter import normalize_draft_filename
 from med_paper_assistant.shared.path_guard import normalize_relative_filename, resolve_child_path
 
@@ -170,11 +173,25 @@ def _read_draft(draft_path: str) -> str:
 def _pre_export_gate_error(
     tool_name: str, draft_path: str, project_dir: str, draft_filename: str
 ) -> str | None:
-    """Run the C5 citation gate then the review-loop gate; None when both pass."""
+    """Check citations, existing bound claims and the review loop for this draft."""
     gate_error = _run_pre_export_citation_gate(_read_draft(draft_path), project_dir)
     if gate_error:
         log_tool_error(tool_name, Exception("C5 gate failed"), {"draft": draft_filename})
         return gate_error
+
+    readthrough = ManuscriptReadthrough(Path(project_dir))
+    outdated = [
+        f"{card['claim_id']} ({link['section']}/{link['slot']})"
+        for card in readthrough.inspect(filename=Path(draft_path).name)
+        for link in card["passages"]
+        if card["source_issues"] or link["status"] != "current"
+    ]
+    if outdated:
+        return (
+            "❌ Linked manuscript evidence or prose has changed: "
+            + ", ".join(outdated)
+            + ". Reread the source and paragraph with draft_action(action='manuscript') before exporting."
+        )
 
     review_error = _run_pre_export_review_gate(project_dir)
     if review_error:

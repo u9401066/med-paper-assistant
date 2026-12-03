@@ -202,7 +202,7 @@ Phase 7 的 hard gate 見下方「Phase 6.5 / 7 強制規則」；Phase 5 的 se
 **最低輪數**：`min_rounds=2`（**Code-Enforced**：`AutonomousAuditLoop._determine_verdict()` 在 round < min_rounds 時強制返回 CONTINUE，不允許提前結束）。
 **Hard Gate**：每輪 MUST call `pipeline_action(action="start_review", min_rounds=2)` 開始 + `pipeline_action(action="submit_review", scores=...)` 結束。Phase 7 固定安全下限為 `min_rounds >= 2`、`quality_threshold >= 7.0`、`max_rounds <= 10`，序列化狀態或專案設定都不能降低。Loop 結束後 `pipeline_action(action="validate_phase", phase=7)` 必須 PASS：除了驗證 rounds、artifact、hash chain、R1-R6 與重算分數，只有 `quality_met` 可在自主模式解鎖 Phase 8。`max_rounds`／`stagnated`／`user_needed` 是升級條件；若人類明確接受低於門檻的結果，可信 host/UI 必須簽發 `mdpaper.review_completion_override.v3` Ed25519 receipt，綁定專案、當前稿件與 loop state。MCP/Agent 只能查詢或撤銷，不能鑄造核准。
 
-Phase 7 每輪必過的 stages（完整流程、Subagent 分工與模板見 [references/phase-7-review-loop.md](references/phase-7-review-loop.md)）：
+Phase 7 由單一 agent 依次審讀方法、領域解讀與文字，留下報告、作者回應與複查。流程與模板見 [審查流程](references/phase-7-review-loop.md)。
 
 - **Completeness Check（每輪必過）**：IF issue.id NOT IN author_response → FAIL（禁止忽略 issue）；→ 未回應的 issue 必須標記 DECLINE + 理由
 - **Stage C: 執行修正（MANDATORY — 稿件必須被修改）**：⚠️ HARD ENFORCEMENT: `pipeline_action(action="submit_review", ...)` 會比對稿件 hash。若稿件未修改 → 提交會被 REJECT。

@@ -12,6 +12,8 @@
 **外部 MCP**: `drawio`（diagrams）, `cgu`（Discussion）, `data-tools`（圖表）
 **輸入**: `manuscript-plan.yaml`（Phase 4 產出）
 
+單一 agent 可先以 `draft_action(action="manuscript")` 讀取已存的研究問題、證據與段落狀態。有材料變更時優先處理受影響的稿句。每章寫完可用同一 action 指定 `section` 取得逐段開頭與結尾，再從讀者角度修稿。具體範例見 draft-writing 技能的 `references/single-agent-manuscript.md`。
+
 ```
 plan = load("manuscript-plan.yaml")
 

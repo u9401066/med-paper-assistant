@@ -100,20 +100,17 @@ class StructureMixin:
 
     @staticmethod
     def _count_selling_points(section_content: str) -> List[str]:
-        """Non-placeholder selling points; supports multiple formats.
-
-        1. "Selling Point 1:" format
-        2. Numbered list "1. **Point**:" format
-        3. Bullet list "- **Point**:" format
-        """
-        points_format1 = re.findall(r"Selling Point \d+.*?:.*?\S", section_content, re.IGNORECASE)
-        points_format2 = re.findall(r"^\d+\.\s+\*\*[^*]+\*\*", section_content, re.MULTILINE)
-        points_format3 = re.findall(r"^[-*]\s+\*\*[^*]+\*\*", section_content, re.MULTILINE)
-
-        # Use whichever format has more points
-        all_points = points_format1 + points_format2 + points_format3
-        # Filter out placeholders
-        return [p for p in all_points if "[" not in p and "placeholder" not in p.lower()]
+        """Count each written contribution once, including ordinary Markdown list items."""
+        points = []
+        for line in section_content.splitlines():
+            item = re.match(r"^(?:\d+[.)]|[-*+])\s+(.+)", line.strip())
+            named = re.search(r"Selling Point \d+.*?:\s*(.+)", line, re.IGNORECASE)
+            match = named or item
+            if match:
+                point = match[1].strip(" *\t")
+                if point and "[" not in point and "placeholder" not in point.lower():
+                    points.append(point)
+        return points
 
     def _required_section_keys(self, paper_type: str, target_section: str = "") -> set[str]:
         """Resolve paper-type requirements to validator section keys."""

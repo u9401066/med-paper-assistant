@@ -25,6 +25,10 @@ The goal is not one-shot text generation. MedPaper Assistant supports bounded au
 
 ---
 
+## Write a whole manuscript with one coding agent
+
+Start with `draft_action(action="manuscript")`. Record a question, bounded answer, limitations and original source excerpts. Write with the section brief, link saved paragraphs, and reread the paper in publication order. An author edit or a corrected table identifies the passages to revisit. Request `section="Discussion"` for a paragraph reverse outline. This workflow runs locally with the model in your coding agent. [Worked example with tool inputs](.claude/skills/draft-writing/references/single-agent-manuscript.md)
+
 ## 📦 What's in the Box
 
 This repository is the **full authoring and integration workspace** behind MedPaper Assistant. It combines the core MCP runtime, the packaged VSIX extension, bundled guides, and pinned integration submodules in one place.
@@ -717,7 +721,7 @@ If you use Medical Paper Assistant, cite the software release described in [`CIT
   author  = {{MedPaper Assistant contributors}},
   title   = {Medical Paper Assistant},
   year    = {2026},
-  version = {1.3.0},
+  version = {1.4.0},
   url     = {https://github.com/u9401066/med-paper-assistant},
   license = {Apache-2.0}
 }

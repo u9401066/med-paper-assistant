@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-12-03
+
+- Use one coding agent to write and reread an entire paper. Each research question can carry a bounded answer, an original source excerpt and its main limitation into the relevant manuscript sections.
+- Review paragraph openings and endings in publication order. Changed source data or author edits identify the linked passages to recheck before Word or PDF export.
+
 ## 1.3.0 - 2026-11-30
 
 - Create a native study diagram from `@mdpaper /drawio` and open it beside the chat using **Open Diagram Canvas**. The companion editor handles nodes, labels, arrows and editable PNG conversion.

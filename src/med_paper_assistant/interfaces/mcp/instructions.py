@@ -77,6 +77,8 @@ External `pubmed-search` MCP provides `unified_search`, `generate_search_queries
 |------|-------------|
 | `validation_action(action="concept"\|"wikilinks"\|"literature")` | Validate `concept.md` (mandatory before drafting), auto-fix wikilinks, or compare idea with literature |
 | `draft_action(action="brief", section=...)` | **Start every section here** — 5-layer cognitive brief (Golden Thread, plan, section evidence, neighbor handoffs, thinking scaffold) |
+| `draft_action(action="manuscript")` | Start or resume a whole paper with one agent. Read the next writing task, add `topic=claim_id` for evidence and current uses, or `section` for a paragraph reverse outline. |
+| `draft_action(action="record_claim"\|"link_claim")` | Record an answer, limits and exact local source excerpts, then link a saved paragraph to the current version. Inspect the action list for inputs. |
 | `draft_action(action="thread")` | Read or update persistent `.memory/narrative-thread.yaml` (central thesis, canonical terms, section handoffs) |
 | `draft_action(action="write"\|"patch"\|"draft_section")` | Create/edit drafts (`write` & `patch` auto-run post-write hooks & refresh narrative thread) |
 | `draft_action(action="list_drafts"\|"read"\|"count_words"\|"check_order"\|"delete")` | Inspect, count words, check writing order, or remove drafts |

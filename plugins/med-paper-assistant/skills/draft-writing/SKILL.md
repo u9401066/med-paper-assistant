@@ -69,6 +69,8 @@ description: |
 
 ## Flow A: 撰寫新 Section
 
+整篇起草或共同作者修稿時，先執行 `draft_action(action="manuscript")`。在一個 coding agent 內依序做證據判斷、段落寫作與存稿後的讀者審閱。有稿就從現有段落開始。參見[含完整參數的逐步寫作範例](references/single-agent-manuscript.md)。
+
 1. `draft_action(action="check_order")` → 確認前置
 2. `validate_for_section(section)` → ✅/❌
 3. `draft_action(action="read", filename="concept.md")` → 提取 🔒 NOVELTY + 🔒 SELLING POINTS
@@ -205,7 +207,7 @@ description: |
 
 **結構（Hook B13 自動偵測）：**
 
-1. **Main Findings** (第 1 段)：重述主要發現（含 🔒 SELLING POINTS）
+1. **Main Findings** (第 1 段)：回答原始問題，明示哪些預期得到支持、哪些結果相反或仍未解決。
 2. **Literature Comparison** (2-3 段)：與先前研究比較，有 `[[wikilinks]]` ≥3 個
 3. **Mechanism / Explanation** (1 段)：可能機制或臨床解釋
 4. **Clinical Implications** (1 段)：臨床實踐意義或未來方向

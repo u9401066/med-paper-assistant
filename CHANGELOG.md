@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-03
+
+- Write a manuscript with one coding agent using a read-through in reader order, section briefs, paragraph reverse outlines and a concrete next writing task.
+- Register a supported, partial, contrary or unresolved answer with exact source passages. Link each use in the saved draft to a versioned claim and paragraph. DOCX/PDF export rechecks existing links when sources or prose change.
+- Results and Discussion prompts now elicit contrary evidence and preserve the limits of the study. The existing lexical coherence score describes its scope.
+
 ## [1.3.0] - 2026-11-30
 
 - Copilot Chat can hand an agent-created study diagram to a researcher in the VS Code draw.io editor. Reopen the editable PNG and revise labels, nodes and edges. The agent can read back the saved model, including compressed pages.

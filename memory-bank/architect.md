@@ -1,5 +1,9 @@
 # Architect
 
+## 2026-12-03 · v1.4.0 單一 agent 全稿寫作
+
+Domain 定義主張與讀者任務，Infrastructure 在專案 `.memory/manuscript-claims.sqlite3` 保存主張版本及段落定位。每次讀取都從當前來源與稿件重新定位，compact 與 full 介面共用相同路徑。
+
 ## 2026-11-30 · v1.3.0 論文流程圖共編
 
 MedPaper MCP 管理 XML 與快照，VSIX 負責開啟 custom editor。可編輯 PNG 同時保存畫素和工作模型；原生壓縮頁面可展開給 Agent，已送審檔案以 SHA-256 辨識。

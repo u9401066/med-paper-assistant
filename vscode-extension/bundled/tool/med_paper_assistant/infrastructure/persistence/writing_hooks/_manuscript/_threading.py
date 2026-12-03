@@ -213,7 +213,7 @@ def _check_selling_points(
                     severity,
                     "discussion" if "discussion" in body_sections else next(iter(body_sections)),
                     f"🔒 Selling Point #{idx} evaporated from drafted prose: '{point[:100]}'.",
-                    "Ground this selling point with evidence in Results and explicit synthesis in Discussion.",
+                    "Report how the data bear on this expectation, including contrary or inconclusive results. Check the original source and the saved paragraph.",
                     filename=filename,
                     slug=slug,
                 )

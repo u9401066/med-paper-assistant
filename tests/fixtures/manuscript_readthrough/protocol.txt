@@ -1,0 +1,2 @@
+Synthetic writing exercise. Each period contains 50 distinct appointments with complete 30-day follow-up.
+The reminder and the booking procedure changed together between periods. Assignment was not randomized.

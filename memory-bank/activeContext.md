@@ -1,5 +1,9 @@
 # Active Context
 
+## 2026-12-03 · v1.4.0 單一 agent 全稿寫作
+
+用 `draft_action(action="manuscript")` 恢復寫作。當前研究問題、證據、作者措辭限制與受影響的段落可在同一個專案重讀。
+
 ## 2026-11-30 · v1.3.0 論文流程圖共編
 
 VS Code 的 `@mdpaper /drawio` 已接上原生畫布。Agent Plugin 可讀回作者的修訂，再用同一版 PNG 建立審圖紀錄。中英操作指南附可編輯範例。

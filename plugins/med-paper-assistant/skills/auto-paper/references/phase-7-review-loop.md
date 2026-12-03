@@ -14,29 +14,23 @@
 **最低輪數**：`min_rounds=2`（**Code-Enforced**：`AutonomousAuditLoop._determine_verdict()` 在 round < min_rounds 時強制返回 CONTINUE，不允許提前結束）。
 **Hard Gate**：每輪 MUST call `pipeline_action(action="start_review", min_rounds=2)` 開始 + `pipeline_action(action="submit_review", scores=...)` 結束。Phase 7 固定安全下限為 `min_rounds >= 2`、`quality_threshold >= 7.0`、`max_rounds <= 10`，序列化狀態或專案設定都不能降低。Loop 結束後 `pipeline_action(action="validate_phase", phase=7)` 必須 PASS：除了驗證 rounds、artifact、hash chain、R1-R6 與重算分數，只有 `quality_met` 可在自主模式解鎖 Phase 8。`max_rounds`／`stagnated`／`user_needed` 是升級條件；若人類明確接受低於門檻的結果，可信 host/UI 必須簽發 `mdpaper.review_completion_override.v3` Ed25519 receipt，綁定專案、當前稿件與 loop state。MCP/Agent 只能查詢或撤銷，不能鑄造核准。
 
-#### Multi-Reviewer 設計（模擬 2-3 位獨立審稿人）🆕
+#### 單一 agent 的內部審讀
 
-人類同行審查通常由 2-3 位獨立審稿人進行，每位審稿人有不同的知識背景和思考模式。為模擬此過程：
+一般 coding agent 可在同一工作階段完成每輪審讀。在報告記錄實際執行者與「單一 agent 內部審讀」。先從 Methods 和原始資料重建主要比較，再以首次讀稿者的角度從標題讀到結論。每個觀點都先留下具體問題和原文位置，再切回作者角色逐項回應。下一輪重讀改後的稿件，核對前一輪的修訂是否引入新的矛盾。
 
-**每輪 Review 啟動 2-3 個 subagent**，每個 subagent 使用**不同的 top-tier 模型**（避免思考模式雷同）：
+若作者安排額外審讀者，可分派方法、領域與編輯觀點，並在同一份報告列出實際參與者。各種執行方式均須通過既有兩輪審查、R1–R6 與 Phase 7 匯出條件。
 
-| Reviewer | 模型             | 角色                              |
-| -------- | ---------------- | --------------------------------- |
-| R1       | Claude Opus 4.6  | Methodology Expert + Statistician |
-| R2       | OpenAI Codex 5.3 | Domain Specialist + Editor        |
-| R3       | Gemini Pro 3.1   | Independent Critical Reviewer     |
-
-**每位 Reviewer 必須**：
+每輪審讀須涵蓋以下工作。
 
 1. **搜尋文獻驗證**：使用 `unified_search` / `find_related_articles` 搜尋相關文獻，比對稿件引用是否充分、結論是否與現有證據一致
-2. **獨立閱讀全稿**：不參考其他 Reviewer 的意見
-3. **提出 5-10 個結構化問題**：每個問題必須包含 section、paragraph、category、issue、suggestion
+2. **閱讀全稿**：從各觀點檢查相同稿件，記下支持或挑戰解讀的原句與來源
+3. **記錄結構化問題**：每個實際問題包含 section、paragraph、category、issue、suggestion
 4. **文獻比對**：至少引用 2-3 篇搜尋到的文獻來支持或挑戰稿件觀點
-5. **給出獨立評分**：6 個品質維度各自評分
+5. **按證據評分**：列出 6 個品質維度的依據與尚待作者判斷的事項
 
 **合併流程**：
 
-- 所有 Reviewer 獨立完成後，合併為統一的 `review-report-{round}.md`
+- 將各觀點的發現合併為 `review-report-{round}.md`，註明審讀方式
 - 重複 issue 去重，保留最嚴格的 severity
 - Author Response 必須回應所有 Reviewer 的所有 issue
 
@@ -47,15 +41,15 @@
 
 FOR round = 1 TO N:
 
-  ── Stage A: Multi-Reviewer Review（獨立 subagent） ──
-  LAUNCH 2-3 subagents in parallel (each using different model):
+  ── Stage A: 逐觀點審讀 ──
+  依次讀方法與統計、領域解釋、讀者與編輯三個面向；有額外審讀者時可分工。
 
-  FOR each reviewer subagent:
+  FOR each review perspective:
     1. 搜尋文獻：unified_search() 搜尋與稿件主題相關的最新文獻（至少 5 篇）
     2. 比對文獻：find_related_articles() / find_citing_articles() 驗證稿件引用
-    3. 獨立審查全稿，提出 5-10 個結構化問題
+    3. 審查全稿，將實際發現寫成可定位、可回應的問題
     4. 以搜尋到的文獻為依據，標記稿件中的不足或錯誤
-    5. 獨立評分（6 維度）
+    5. 記錄 6 個維度的評分依據
 
     Reviewer 角色覆蓋：
     "methodology_expert":
@@ -190,28 +184,17 @@ FOR round = 1 TO N:
     a) 是否有「四平八穩」的語調？（每段都同一節奏 → 改）
     b) 是否過度使用被動語態或名詞化？（nominalization → 改為動詞）
     c) 是否有 AI 特有的「禮貌性冗餘」？（"It is important to note that" → 刪）
-    d) 段落是否缺乏個人學術觀點？（全是 hedging → 加 assertive claim）
-    e) 是否有「假平衡」？（on the one hand... on the other hand → 取立場）
+    d) 限定語是否準確指出結果仍容許哪些解釋？保留會改變推論的限定語。
+    e) 不同解釋各自有多少支持？把區別它們所需的觀察寫清楚。
     f) **語體斷裂**：A3c 標記的 outlier 段落是否「太流暢」而脫離作者自然語體？
-       → 降級過度精煉的句子、加回作者的「笨拙但真實」語法特徵
-    → 每項至少修正 2 處 → draft_action(action="patch")
+       → 對照作者保留的段落，修訂造成歧義或讀者負擔的句子。
+    → 使用 draft_action(action="patch") 修改已定位的問題。
 
-  Step 3: 雙 Subagent 交叉審計（RECOMMENDED — 至少最終輪必做）
-    使用兩個不同模型的 subagent 分別審計，交叉比對結果：
-
-    Subagent 1 — Surface Scanner（concept-challenger 或主 Agent）：
-      → 審計目標：黑名單詞、結構信號、自動偵測器可偵測的 pattern
-      → 問題：「能否通過 GPTZero？哪些具體詞/句需要替換？」
-
-    Subagent 2 — Voice Analyst（domain-reviewer）：
-      → 審計目標：語體一致性、ESL baseline vs polished prose 對比
-      → 問題：「人類審稿人會不會因為語體突變而起疑？逐段評分 1-5」
-      → 重點：段落級 AI 機率評分，標出 TOP 5 最可疑句子
-
-    交叉比對規則：
-      → 兩者都標 🔴 → 必須重寫該段落
-      → 僅一方標 ⚠️ → Agent 判斷是否需要調整
-      → 兩者都 ✅ → 安全
+  Step 3: 重讀文字與證據（最終輪必做）
+    同一 agent 即可依序完成兩次閱讀。在報告中引述原句並記錄修訂理由。
+    第一次只讀正文，標記主詞不明、段落跳接或術語漂移的位置。
+    第二次打開原始資料，比對改寫前後的數字、母數、否定語、因果動詞與主要限制。
+    保留作者已確認的措辭。兩種合理解讀若會改變結論，請作者決定並記錄。
 
   Step 4: 修正後驗證
     → 重跑 run_quality_checks(action="writing_hooks", hooks="A3,A3B,A3C")

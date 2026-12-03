@@ -27,6 +27,10 @@
 
 ---
 
+## 用一個 coding agent 寫完整篇論文
+
+從 `draft_action(action="manuscript")` 開始。先記下研究問題、資料支持的答案、原始來源與限制，再逐章起草。連結已存段落後，表格更正或共同作者改了語氣，都能找到需要重讀的稿句。指定 `section="Discussion"` 可以對照每段的開頭與結尾，找出重複論點與缺少的轉折。整套流程可使用 coding agent 既有的模型。[完整操作範例](.claude/skills/draft-writing/references/single-agent-manuscript.md)
+
 ## 📦 工具包內容一覽
 
 這個 repository 是 MedPaper Assistant 的**完整作者面與整合工作區**。它把核心 MCP runtime、可安裝的 VSIX 擴充功能、bundled 教學文件，以及釘選的整合子模組放在同一個地方維護。
@@ -718,7 +722,7 @@ med-paper-assistant/
   author  = {{MedPaper Assistant contributors}},
   title   = {Medical Paper Assistant},
   year    = {2026},
-  version = {1.3.0},
+  version = {1.4.0},
   url     = {https://github.com/u9401066/med-paper-assistant},
   license = {Apache-2.0}
 }

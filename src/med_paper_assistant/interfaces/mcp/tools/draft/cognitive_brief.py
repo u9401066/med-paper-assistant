@@ -13,6 +13,7 @@ from med_paper_assistant.infrastructure.persistence.narrative_thread_store impor
 )
 
 from .._shared import log_tool_call, log_tool_result, resolve_project_context
+from .manuscript import section_claims
 
 _READING_ORDER = ("abstract", "introduction", "methods", "results", "discussion", "conclusions")
 
@@ -43,9 +44,9 @@ _THINKING_SCAFFOLDS: dict[str, dict[str, Any]] = {
         ],
     },
     "results": {
-        "section_mission": "Deliver objective, quantified answers in strict parallel with Methods—supporting every 🔒 Selling Point with numbers, not speculation.",
+        "section_mission": "Report what the data show for each research question in Methods order, including null, contrary and inconclusive findings.",
         "pre_write_questions": [
-            "What is the exact primary outcome effect size, 95% CI, and p-value that answers the Introduction's aim?",
+            "Which observations answer the primary question? Check comparison groups, denominators, units, follow-up and the uncertainty actually reported.",
             "Do all cohort N-values match Participant Flow, Table 1, and every subgroup table?",
             "Which numbers should be highlighted in prose versus left to tables/figures to avoid redundant narration?",
         ],
@@ -55,12 +56,12 @@ _THINKING_SCAFFOLDS: dict[str, dict[str, Any]] = {
         ],
     },
     "discussion": {
-        "section_mission": "Directly answer Introduction's aim in paragraph 1, interpret (do not copy-paste) Results, defend all 🔒 KEY SELLING POINTS against competing literature, and face limitations honestly.",
+        "section_mission": "Answer the Introduction's question at the strength supported by Results. Explain conflicting evidence and the limits of each interpretation.",
         "pre_write_questions": [
             "Does paragraph 1 directly answer the Introduction's objective without copying Results sentences verbatim?",
             "Which prior studies contradict or qualify our findings, and what biological/methodological mechanism explains the difference?",
             "What is Reviewer 2's sharpest methodological critique, and how do we address it transparently in Limitations?",
-            "Have ALL 🔒 KEY SELLING POINTS been explicitly grounded in our actual findings?",
+            "Which prespecified expectations were supported, partly supported, contradicted or left unresolved? Preserve the original objective when reporting a contrary result.",
         ],
         "coherence_rules": [
             "Open with synthesis & interpretation, not a verbatim repeat of Results statistics.",
@@ -292,6 +293,7 @@ def build_cognitive_brief(
         scaffold=scaffold,
         notes=notes,
     )
+    payload["manuscript_work"] = section_claims(project_dir, section_key)
     log_tool_result("build_cognitive_brief", f"section={section_key}", success=True)
     return json.dumps(payload, ensure_ascii=False, indent=2)
 

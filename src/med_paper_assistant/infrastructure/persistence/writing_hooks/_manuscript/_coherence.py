@@ -178,6 +178,7 @@ def analyze_manuscript_coherence(
         "target_file": target_label,
         "sections_audited": sorted(sections),
         "coherence_score": score,
+        "score_scope": "Lexical continuity, terminology and numeric overlap. Use the manuscript read-through to recheck literal evidence and review the meaning of the claim.",
         "counts": {"critical": crit, "warning": warn, "info": info, "total": len(issues)},
         "selling_point_coverage": selling_cov,
         "issues": issues[:35],

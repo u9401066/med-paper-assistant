@@ -78,6 +78,10 @@ Later               │  Bounded Automation Enhancement                         
 
 ## ✅ 已完成 (Completed)
 
+### 單一 agent 全稿寫作 v1.4.0 (2026-12)
+
+依據原始材料建立主張版本，將同一研究問題從章節 brief 帶到摘要與討論。持續追蹤作者在已存稿件的局部修訂，以完整稿件及資料更正案例驗收。
+
 ### VS Code 論文流程圖共編 v1.3.0 (2026-11)
 
 - Agent 建立原生 draw.io 模型，作者可在 VS Code 拖動、修訂、保存；可編輯 PNG 支援重開與讀回壓縮圖層。

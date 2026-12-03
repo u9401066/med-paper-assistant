@@ -102,3 +102,16 @@ A release candidate passes evaluation only when:
 
 Store the fixture version, command, platform, dependency lock hash, artifact
 hashes, and raw score report with the release evidence.
+
+## v1.4.0 whole-manuscript regression
+
+Run `uv run pytest tests/test_manuscript_claims.py tests/test_manuscript_readthrough_smoke.py -q` from the tagged checkout. The Windows release rehearsal used CPython 3.13 and the project lock. The test sends ordinary MCP calls through both the compact and full servers, restarts the server and reads the saved files. It uses one fictional study with a fixed source table, protocol and six-section draft. [Frozen materials](https://github.com/u9401066/med-paper-assistant/tree/v1.4.0/tests/fixtures/manuscript_readthrough).
+
+The earlier period has 35 attendances among 50 appointments. Correcting the later period from 40 to 38 changes the later proportion to 76% and the observed difference to six percentage points. The expected revision touches three paragraphs. The study cannot distinguish reminders from the booking change. Editing that qualifier outside the selected quote must mark the Discussion paragraph for review. Reopening a saved manuscript, narrowing a claim's intended sections, and retiring a removed passage have separate regression cases. The checks establish which source and wording were reviewed. Scientific merit and prose quality require an author's reading.
+
+| Input | SHA-256 of UTF-8 text with LF line endings |
+| --- | --- |
+| attendance.csv | `3a64eb0b900c5149054a81f40290795f96c164ddf3dca06abb66a7c37e20473e` |
+| protocol.txt | `871b4f81f9265796863d650f59cb38839099a12a665f55b1d294b40032df0312` |
+| manuscript.md | `f87d538acbf3c820551780b2fb5f203e56a41cb8ccdf004d01c0c54bcde10fb2` |
+| uv.lock | `926d8c6718de3ef0a434f16897764f92ee4b183f9451f149a8168347b7dd9994` |

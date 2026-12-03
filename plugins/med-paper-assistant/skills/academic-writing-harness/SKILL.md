@@ -25,6 +25,10 @@ Claude Code. Codex and OpenClaw use the matching repo skill under
    - `../word-export/SKILL.md` for DOCX delivery.
    - `../auto-paper/SKILL.md` only for full autopilot runs.
 
+## One-agent manuscript writing
+
+Start with `draft_action(action="manuscript")`. Work through evidence, prose, and a separate reading of the saved manuscript with the same host model. Use `record_claim` for an answer and its exact source excerpts, `link_claim` to mark its uses, and `section` on the manuscript action for a paragraph reverse outline. The draft-writing skill includes complete inputs in `references/single-agent-manuscript.md`.
+
 ## Operating contract
 
 - Resume recorded workspace and project state before starting a new phase.

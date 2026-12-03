@@ -116,6 +116,8 @@ Use only locators the source adapter can justify. Page, line, byte, or character
 offsets may be omitted when unavailable; they must never be fabricated. A
 generated summary is navigation aid, not the source of truth.
 
+The single-agent workflow implements this ledger for project-local text sources. `draft_action(action="record_claim")` records exact excerpts, source hashes, normalized character offsets and line numbers. `link_claim` fingerprints each surrounding manuscript paragraph. `manuscript` rereads both artifacts and identifies which version, source or paragraph needs attention. Source offsets refer to decoded UTF-8 text with LF newlines. The source revision hash covers the original bytes. [Single-agent workflow and complete inputs](https://github.com/u9401066/med-paper-assistant/blob/v1.4.0/.claude/skills/draft-writing/references/single-agent-manuscript.md).
+
 ## 6. Exemplar-aware writing protocol
 
 Before using a sample paper, record the bounded use with
