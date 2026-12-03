@@ -84,6 +84,9 @@ async def test_from_protocol_to_report_and_revision(surface, tmp_path, monkeypat
     assert (await call("plan_outcome", primary))["version"] == 1
     await call("plan_outcome", other)
     assert await status() == {"count": "missing_claim", "time": "missing_claim"}
+    focus = await call("manuscript", topic="time")
+    assert focus["next_task"]["repair_action"] == "record_claim"
+    assert focus["suggested_call"]["arguments"]["action"] == "brief"
     assert (await call("manuscript", topic="time"))["outcomes"][0]["protocol"]["line_start"] == 3
     assert "time (missing_claim" in await export_error("docx")
     assert "time (missing_claim" in await export_error("pdf")

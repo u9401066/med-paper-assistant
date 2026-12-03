@@ -147,3 +147,41 @@ def test_old_database_retries_and_declared_amendments(tmp_path):
         work.record(finding(plan_version=1), 1)
     with pytest.raises(ValueError, match="protocol passage"):
         OutcomePlan.model_validate({**plan, "kind": "primary"})
+
+
+def test_protocol_quote_cannot_be_relabeled_as_an_observed_result(tmp_path):
+    from med_paper_assistant.domain.value_objects.manuscript_claim import OutcomePlan
+
+    result = tmp_path / "results"
+    result.mkdir()
+    source = result / "report.txt"
+    source.write_text("Plan: count journeys.\nObserved: four journeys.", encoding="utf8")
+    work = ManuscriptReadthrough(tmp_path)
+    locator = {
+        "path": "results/report.txt",
+        "excerpt": "Plan: count journeys.",
+        "role": "user_primary_material",
+    }
+    plan = OutcomePlan.model_validate(
+        {
+            "claim_id": "travel",
+            "kind": "primary",
+            "question": "How many journeys?",
+            "design": "Count the recorded journeys.",
+            "section": "The journey",
+            "protocol": locator,
+        }
+    )
+    work.plan_outcome(plan, None)
+    card = {
+        "plan_version": 1,
+        "answer": "Four.",
+        "relation": "supported",
+        "sources": [{**locator, "excerpt": "count journeys"}],
+    }
+    work.record(finding(**card), None)
+    assert work.outcome_report()[0]["status"] == "missing_result_evidence"
+    # An independent Results passage in the same document remains eligible.
+    card["sources"] = [{**locator, "excerpt": "Observed: four journeys."}]
+    work.record(finding(**card), 1)
+    assert work.outcome_report()[0]["status"] == "missing_reasoning"

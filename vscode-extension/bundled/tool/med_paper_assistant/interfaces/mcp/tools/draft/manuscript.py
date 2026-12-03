@@ -15,7 +15,7 @@ from med_paper_assistant.domain.services.manuscript_readthrough import (
     next_writing_task,
     reader_task,
 )
-from med_paper_assistant.domain.services.outcome_reporting import ACCOUNTED, OUTCOME_REPAIR
+from med_paper_assistant.domain.services.outcome_reporting import next_outcome_task
 from med_paper_assistant.domain.value_objects.manuscript_claim import (
     ClaimId,
     ManuscriptClaim,
@@ -94,7 +94,7 @@ def _next_call(task: dict[str, str], slug: str, filename: str) -> dict[str, Any]
     elif action in {"link_passage", "recheck_source"}:
         args = {"action": "manuscript", "topic": task["claim_id"]}
     elif action == "reconcile_outcome":
-        args = {"action": "manuscript", "topic": task["claim_id"]}
+        args = {"action": "brief", "section": task["section"]}
     elif action == "read_as_reader":
         return {
             "tool": "run_quality_checks",
@@ -140,16 +140,9 @@ def _manuscript(
     names.extend(name for card in cards for name in card["sections"] if name not in names)
     locations = review.documents.locations(names, args.filename)
     anchors = extract_concept_anchors(root)
-    task = next_writing_task(cards, locations)
-    for row in planned if args.topic else outcomes:
-        if row["status"] not in ACCOUNTED:
-            task = {
-                "action": "reconcile_outcome",
-                "claim_id": row["claim_id"],
-                "section": row["section"],
-                "instruction": OUTCOME_REPAIR[row["status"]],
-            }
-            break
+    task = next_outcome_task(planned if args.topic else outcomes) or next_writing_task(
+        cards, locations
+    )
     result = {
         "schema": "mdpaper.manuscript.v1",
         "project": project["slug"],
