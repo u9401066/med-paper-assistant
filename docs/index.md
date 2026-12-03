@@ -122,6 +122,10 @@ stateDiagram-v2
 
 每個箭頭都有對應的 MCP action、檔案產物與驗證證據。從 [Auto-Paper 指南](auto-paper-guide.md) 可查看完整 phase 契約；從 [評估契約](harness/evaluation-contract.md) 可查看 solve→score、fixture 與 release evidence；從 [品質與稽核](wiki/quality-and-audit.md) 可查看 gate 的實作位置。
 
+## 從計畫到成稿
+
+先登錄研究問題與測量方式，再把觀察、推論限制與替代解釋連到讀者能查核的段落。缺測項目在成稿中據實交代。可從 [科學論文的六個讀者問題](harness/academic-writing-workflow.md#what-a-scientific-manuscript-must-let-a-reader-reconstruct) 開始。
+
 ## 這個 wiki 怎麼讀
 
 ```mermaid
@@ -142,4 +146,4 @@ flowchart TB
 
 !!! info "目前穩定版本"
 
-    `v1.4.0` 提供 MCP SDK2-only runtime、118 full / 12 compact 工具面、13 種正式學術產出、110 個 base constraints、可審計跨 Agent harness、內容來源完整性 gate，以及可安裝 VSIX。版本與 artifact 請見 [GitHub Releases](https://github.com/u9401066/med-paper-assistant/releases)。
+    `v1.5.0` 提供 MCP SDK2-only runtime、118 full / 12 compact 工具面、13 種正式學術產出、110 個 base constraints、可審計跨 Agent harness、內容來源完整性 gate，以及可安裝 VSIX。版本與 artifact 請見 [GitHub Releases](https://github.com/u9401066/med-paper-assistant/releases)。

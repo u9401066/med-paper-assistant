@@ -109,11 +109,17 @@ Run `uv run pytest tests/test_manuscript_claims.py tests/test_manuscript_readthr
 
 The earlier period has 35 attendances among 50 appointments. Correcting the later period from 40 to 38 changes the later proportion to 76% and the observed difference to six percentage points. The expected revision touches three paragraphs. The study cannot distinguish reminders from the booking change. Editing that qualifier outside the selected quote must mark the Discussion paragraph for review. Reopening a saved manuscript, narrowing a claim's intended sections, and retiring a removed passage have separate regression cases. The checks establish which source and wording were reviewed. Scientific merit and prose quality require an author's reading.
 
-| Input | SHA-256 of UTF-8 text with LF line endings |
-| --- | --- |
+| Input          | SHA-256 of UTF-8 text with LF line endings                         |
+| -------------- | ------------------------------------------------------------------ |
 | attendance.csv | `3a64eb0b900c5149054a81f40290795f96c164ddf3dca06abb66a7c37e20473e` |
-| protocol.txt | `871b4f81f9265796863d650f59cb38839099a12a665f55b1d294b40032df0312` |
-| manuscript.md | `f87d538acbf3c820551780b2fb5f203e56a41cb8ccdf004d01c0c54bcde10fb2` |
-| uv.lock | `926d8c6718de3ef0a434f16897764f92ee4b183f9451f149a8168347b7dd9994` |
+| protocol.txt   | `871b4f81f9265796863d650f59cb38839099a12a665f55b1d294b40032df0312` |
+| manuscript.md  | `f87d538acbf3c820551780b2fb5f203e56a41cb8ccdf004d01c0c54bcde10fb2` |
+| uv.lock        | `926d8c6718de3ef0a434f16897764f92ee4b183f9451f149a8168347b7dd9994` |
 
 For projects using claim tracking, Word and PDF both run the full Phase 7 gate. Two completed review rounds can still leave the research concept in revision. The normal export must return the same outstanding prerequisite as the pipeline. Run `uv run pytest tests/test_pipeline_gate.py -k tracked_manuscript_export` for the positive and negative cases.
+
+## v1.5.0 outcome-reporting smoke and edges
+
+The frozen teaching materials declare task completion and completion time. Both periods completed 8/10 tasks. Time was never recorded. The public compact and full MCP entry points must distinguish an omitted outcome from an explicitly disclosed missing measurement. A method-only source, a plan excerpt relabeled as a finding, an absent inference account, a changed paragraph, a revised protocol and an unmatched result section each keep the declared outcome outstanding. An unchanged null or contrary result can be reported. A corrected declaration requires the answer to acknowledge its new version. [Teaching materials](https://github.com/u9401066/med-paper-assistant/tree/v1.5.0/tests/fixtures/outcome_reporting)
+
+Run `uv run --frozen pytest tests/test_outcome_reporting_smoke.py tests/test_manuscript_claims.py tests/test_manuscript_readthrough_smoke.py -q`. The tests reopen the project, exercise the DOCX/PDF gates, check the old database layout and stale writes, and read the persisted manuscript. Scientific soundness and narrative quality require a separate human assessment.

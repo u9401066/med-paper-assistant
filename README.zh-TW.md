@@ -21,7 +21,7 @@
 >
 > 🚦 **[每階段檢查與修正](https://u9401066.github.io/med-paper-assistant/wiki/research-pipeline/)** — 以人類看得懂的方式說明每個 code phase 的擋關、流程要求、提醒、修正路徑與人工判斷
 
-核心目標不是一次生成整篇文字，而是讓受邊界約束的自主流程與研究者主導的寫作共用可觀察 checkpoint、evidence locator、quality gate、審閱 receipt 與可重現匯出。Solver 負責產生 artifacts，獨立檢查負責評分，未被證據支持的內容不會因文字流暢而取得 evidence credit。在預設 12-tool compact 工具面上，Agent 可透過 `pipeline_action(action="next")`（GPS 導航）、`reference_action(action="evidence_pack")`（單次文獻證據包）、`draft_action(action="brief"|"thread")`（五層認知寫作簡報與 `.memory/narrative-thread.yaml` 全文脈絡）以及 `run_quality_checks(action="coherence"|"repair_plan")`（文辭連貫／概念貫穿審計與結構化修復迴圈）低摩擦推進。
+MedPaper Assistant 協助研究者把計畫、觀察與來源材料寫成論文。讀者可以沿著研究問題追到報告結果的段落，作者則能重讀每次修訂的依據。Solver 負責產生 artifacts，獨立檢查負責評分，未被證據支持的內容不會因文字流暢而取得 evidence credit。在預設 12-tool compact 工具面上，Agent 可透過 `pipeline_action(action="next")`（GPS 導航）、`reference_action(action="evidence_pack")`（單次文獻證據包）、`draft_action(action="brief"|"thread")`（五層認知寫作簡報與 `.memory/narrative-thread.yaml` 全文脈絡）以及 `run_quality_checks(action="coherence"|"repair_plan")`（文辭連貫／概念貫穿審計與結構化修復迴圈）低摩擦推進。
 
 ![MedPaper Assistant 概覽](docs/assets/medpaper-intro.svg)
 
@@ -30,6 +30,24 @@
 ## 用一個 coding agent 寫完整篇論文
 
 從 `draft_action(action="manuscript")` 開始。先記下研究問題、資料支持的答案、原始來源與限制，再逐章起草。連結已存段落後，表格更正或共同作者改了語氣，都能找到需要重讀的稿句。指定 `section="Discussion"` 可以對照每段的開頭與結尾，找出重複論點與缺少的轉折。整套流程可使用 coding agent 既有的模型。[完整操作範例](.claude/skills/draft-writing/references/single-agent-manuscript.md)
+
+## 從研究問題寫到有根據的結論
+
+先從有日期的研究計畫、分析計畫或回顧計畫確定要回答的問題，再逐項核對成稿。每個預定結果都有自己的紀錄，同一個 coding agent 下次開啟專案可以接著寫。
+
+```mermaid
+flowchart TD
+    Q["研究問題"] --> D["設計、比較方式與預定結果"]
+    D --> O{"取得觀察資料了嗎？"}
+    O -->|有| E["觀察值與原始資料位置"]
+    E --> I["研究設計允許什麼推論？還有哪種解釋？"]
+    I --> P["連到成稿中報告結果的段落"]
+    O -->|無| M["說明缺少的資料及其影響"]
+    M --> P
+    P --> R["審讀全稿，再核對選定的匯出檔"]
+```
+
+教學範例中，前後兩期都完成了 10 件任務中的 8 件。作者可以報告比例相同，這些觀察還不足以判定兩期表現等效。原先也預定比較完成時間，但紀錄表漏填了耗時。Word 與 PDF 會指出這一項漏報，直到作者將具體說明連到成稿段落。分析後新提出的問題另外標記為探索性。[閱讀範例稿件](tests/fixtures/outcome_reporting/report.md) · [操作參數與修訂範例](.claude/skills/draft-writing/references/single-agent-manuscript.md#account-for-the-outcomes-the-protocol-promised)
 
 ## 📦 工具包內容一覽
 
@@ -722,7 +740,7 @@ med-paper-assistant/
   author  = {{MedPaper Assistant contributors}},
   title   = {Medical Paper Assistant},
   year    = {2026},
-  version = {1.4.0},
+  version = {1.5.0},
   url     = {https://github.com/u9401066/med-paper-assistant},
   license = {Apache-2.0}
 }

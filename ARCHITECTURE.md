@@ -499,3 +499,7 @@ med-paper-assistant/
 ├── .github/bylaws/             # 規範（4 個）
 └── .pre-commit-config.yaml     # Git hooks
 ```
+
+## Protocol outcomes and manuscript inference
+
+The writing facade dispatches `plan_outcome`, `record_claim`, `link_claim` and `manuscript` through the same implementation on both MCP surfaces. A separate, versioned SQLite table holds declarations independently of observed claims. Existing claim databases are readable without migration. The domain function `reporting_status` reconciles a declaration with the evidence, reasoning and currently linked reporting paragraph. Section briefs, Phase 7 and DOCX/PDF use that result. The export check scopes paragraph bindings to the selected file. [Scientific writing workflow](docs/harness/academic-writing-workflow.md#what-a-scientific-manuscript-must-let-a-reader-reconstruct)

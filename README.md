@@ -19,7 +19,7 @@ Core research surfaces: mdpaper 118 full / 12 compact + PubMed 41 + CGU 11 · Ma
 > 🧭 **[GitHub Pages Wiki](https://u9401066.github.io/med-paper-assistant/)** — Research guides with Mermaid workflows, SVG architecture maps, full-text search, and dark mode
 > 🚦 **[Stage-by-stage checks and fixes](https://u9401066.github.io/med-paper-assistant/wiki/research-pipeline/)** — plain-language blockers, workflow duties, warnings, repair paths, and human decisions for every code phase
 
-The goal is not one-shot text generation. MedPaper Assistant supports bounded autonomous runs and researcher-led writing through the same observable checkpoints, evidence locators, quality gates, review receipts, and reproducible exports. A solver produces artifacts; independent checks score those artifacts without granting unsupported claims evidence credit. On the default 12-tool compact surface, agents navigate deterministically with `pipeline_action(action="next")` (GPS), `reference_action(action="evidence_pack")` (single-call evidence digest), `draft_action(action="brief"|"thread")` (5-layer cognitive drafting brief & `.memory/narrative-thread.yaml`), and `run_quality_checks(action="coherence"|"repair_plan")` (prose coherence/concept-threading audit & prioritized patch loop).
+MedPaper Assistant helps a researcher turn a protocol, observations and source materials into a manuscript. Each result can be traced from the question to the paragraph a reader will see. A solver produces artifacts; independent checks score those artifacts without granting unsupported claims evidence credit. On the default 12-tool compact surface, agents navigate deterministically with `pipeline_action(action="next")` (GPS), `reference_action(action="evidence_pack")` (single-call evidence digest), `draft_action(action="brief"|"thread")` (5-layer cognitive drafting brief & `.memory/narrative-thread.yaml`), and `run_quality_checks(action="coherence"|"repair_plan")` (prose coherence/concept-threading audit & prioritized patch loop).
 
 ![MedPaper Assistant overview](docs/assets/medpaper-intro.svg)
 
@@ -28,6 +28,24 @@ The goal is not one-shot text generation. MedPaper Assistant supports bounded au
 ## Write a whole manuscript with one coding agent
 
 Start with `draft_action(action="manuscript")`. Record a question, bounded answer, limitations and original source excerpts. Write with the section brief, link saved paragraphs, and reread the paper in publication order. An author edit or a corrected table identifies the passages to revisit. Request `section="Discussion"` for a paragraph reverse outline. This workflow runs locally with the model in your coding agent. [Worked example with tool inputs](.claude/skills/draft-writing/references/single-agent-manuscript.md)
+
+## From a research question to a defensible conclusion
+
+Start from the dated protocol, analysis plan or review protocol. Record what the design can distinguish, then account for every declared outcome in the saved manuscript. A single coding agent can reopen this work after a restart.
+
+```mermaid
+flowchart TD
+    Q["Research question"] --> D["Design, comparison and planned outcomes"]
+    D --> O{"Result available?"}
+    O -->|Yes| E["Observation and source passage"]
+    E --> I["What does the design support? What else could explain it?"]
+    I --> P["Link the result in the reporting section"]
+    O -->|No| M["Explain the missing material and its consequence"]
+    M --> P
+    P --> R["Review the manuscript and the selected export"]
+```
+
+In the worked example, 8 of 10 tasks were completed in each period. That observation supports a descriptive comparison. It leaves equivalence unresolved. A second planned outcome, completion time, was never recorded. Word and PDF flag that omission until the author links a paragraph explaining the missing times. An added exploratory question keeps its own label. [Example manuscript](tests/fixtures/outcome_reporting/report.md) · [MCP inputs and revisions](.claude/skills/draft-writing/references/single-agent-manuscript.md#account-for-the-outcomes-the-protocol-promised)
 
 ## 📦 What's in the Box
 
@@ -721,7 +739,7 @@ If you use Medical Paper Assistant, cite the software release described in [`CIT
   author  = {{MedPaper Assistant contributors}},
   title   = {Medical Paper Assistant},
   year    = {2026},
-  version = {1.4.0},
+  version = {1.5.0},
   url     = {https://github.com/u9401066/med-paper-assistant},
   license = {Apache-2.0}
 }

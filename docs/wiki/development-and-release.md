@@ -210,7 +210,7 @@ hash 不同或只完成上傳但仍無法公開驗證時，job 都維持失敗�
 
 | 項目                   | 建議狀態 | 可追蹤動作                                                                                                                                                                                                 |
 | ---------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository description | 已套用   | `Auditable MCP + cross-agent harness for autonomous and human-guided academic writing—from verified evidence to reviewed DOCX/PDF.`                                                                        |
+| Repository description | 已套用   | `Write scientific manuscripts with one coding agent. Trace planned outcomes, evidence, competing explanations and revisions from protocol to reviewed DOCX/PDF with MCP.`                                  |
 | Topics                 | 已套用   | 新增 `ai-agents`、`human-in-the-loop`、`research-automation`、`reproducible-research`、`research-software`；保留既有 topics，避免無審查的破壞性刪除                                                        |
 | Labels                 | 已套用   | 新增 15 個 `type:*`、`area:*`、`status:*` 與 release/quality labels，包含 workflow 使用的 `evolution-health`、`skip-changelog`；既有 labels 保留                                                           |
 | Default branch         | 已確認   | 維持 `master`；若未來遷移到 `main`，必須同一變更更新 CI、Pages、release、badges、`edit_uri` 與 branch protection，不能只改遠端名稱                                                                         |

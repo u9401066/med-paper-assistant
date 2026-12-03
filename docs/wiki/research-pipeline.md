@@ -211,6 +211,10 @@ flowchart TD
 
 原則是「修最上游的原因、只重做受影響範圍、重跑同一個 gate」。回退是正式 transition，不是失敗。重複回退、品質停滯、低於門檻的人為接受或研究方向改變，才需要研究者介入。
 
+### 從研究計畫查漏報
+
+`draft_action(action="plan_outcome")` 獨立記下每項研究問題。在 Phase 7，`review:outcome_reporting` 逐項比對資料、推論與成稿段落。匯出指定 DOCX 或 PDF 時，段落也必須出現在該份草稿。測量未進行時，作者可在原定報告章節說明缺少的資料及影響。[工作流程與科學判斷](../harness/academic-writing-workflow.md#what-a-scientific-manuscript-must-let-a-reader-reconstruct)
+
 ## 暫停與恢復
 
 Pipeline 會保存 phase、section、稿件 hash 與 audit state。恢復時若偵測到研究者曾手動修改檔案，系統應指出受影響的 sections 和建議重跑的 checks，而不是假定舊 gate 仍有效。

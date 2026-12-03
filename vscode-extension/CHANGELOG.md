@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 - 2026-12-03
+
+- Compare the written paper with its declared outcomes in the bundled drafting tool. Missing results, a reused protocol excerpt and stale passages remain visible through Word and PDF export. The compact MCP interface includes the same workflow.
+
 ## 1.4.0 - 2026-12-03
 
 - Use one coding agent to write and reread an entire paper. Each research question can carry a bounded answer, an original source excerpt and its main limitation into the relevant manuscript sections.

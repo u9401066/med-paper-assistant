@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-03
+
+### Scientific manuscript writing
+
+- Declare primary, secondary and exploratory questions from the protocol through `draft_action(action="plan_outcome")`. Record the design, the expected reporting section and the source passage. Amendments retain the previous version.
+- Reconcile each declaration with an observation, the inference the design permits, a competing explanation and the evidence that could distinguish them. Missing measurements can be disclosed in the manuscript. Reusing an overlapping protocol quote as an observed result leaves the outcome unresolved.
+- Review and both document exports check declared outcomes against the saved paragraphs. The selected export must contain the result or its disclosure. Existing v1.4 projects can opt in through their normal drafting tools.
+
+### Verification and delivery
+
+- Push and tag workflows exercise product smoke and failure-edge cases. Scoped platform checks, release authority and wheel/VSIX installation remain part of the release. The full fast Python suite is available through the manual pre-commit stage or an explicit CI input.
+- Both READMEs show the evidence-to-inference workflow and link to the synthetic 8/10 task-completion manuscript.
+
 ## [1.4.0] - 2026-12-03
 
 - A tracked manuscript must pass the same Phase 7 prerequisites for Word and PDF as it does in the writing pipeline. Student papers, theses and other profiles use their own required concept sections when writing a draft.

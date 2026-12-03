@@ -17,6 +17,8 @@ Compact-first MCP research workspace for manuscript and library-wiki workflows, 
 - 📚 **LLM Wiki / Library Wiki Path** - inbox/concepts/projects note triage, dashboards, and managed Foam graph views
 - 🔔 **Dual-Hook Architecture** - 79 個品質檢查（56 Code-Enforced / 23 Agent-Driven）
 
+Writers can ask the agent to compare the study protocol with the saved manuscript. It identifies omitted outcomes, keeps exploratory questions visible, and points to the result or missing-data disclosure that needs revision before Word or PDF export. [Worked scientific manuscript](https://github.com/u9401066/med-paper-assistant/blob/v1.5.0/tests/fixtures/outcome_reporting/report.md)
+
 ## What This VSIX Actually Ships
 
 This extension is the packaged end-user surface, not the entire monorepo authoring workspace.
