@@ -24,6 +24,37 @@ class SourcePassage(BaseModel):
     role: Literal["user_primary_material", "claim_evidence", "method_authority"]
 
 
+class Inference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    observation: Text
+    warrant: Text
+    alternative: Text
+    discriminating_evidence: Text
+
+
+class OutcomePlan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    claim_id: ClaimId
+    kind: Literal["primary", "secondary", "exploratory"]
+    question: Text
+    design: Text
+    section: Text
+    protocol: SourcePassage | None = None
+    amendment_reason: Text | None = None
+
+    @model_validator(mode="after")
+    def validate_protocol(self) -> Self:
+        if self.kind != "exploratory" and not self.protocol:
+            raise ValueError("A primary or secondary outcome requires an exact protocol passage.")
+        if self.protocol and self.protocol.role == "claim_evidence":
+            raise ValueError("Choose a protocol or methodological source for the declared design.")
+        if not section_key(self.section):
+            raise ValueError("Provide a reporting section.")
+        return self
+
+
 class ManuscriptClaim(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -35,6 +66,8 @@ class ManuscriptClaim(BaseModel):
     sources: list[SourcePassage]
     sections: list[Text] = Field(min_length=1)
     editorial_note: str = ""
+    plan_version: int | None = Field(default=None, ge=1)
+    reasoning: Inference | None = None
 
     @model_validator(mode="after")
     def validate_evidence_and_sections(self) -> Self:

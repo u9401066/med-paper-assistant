@@ -8,6 +8,7 @@ Generates CSL-JSON bibliography automatically from local references.
 import json
 import os
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, Optional
 
 from mcp.server import MCPServer
@@ -82,20 +83,22 @@ def _export_docx(
     try:
         pipeline, pm = _get_pipeline()
 
-        if not pipeline._pandoc or not pipeline._pandoc.available:
-            return _DOCX_PANDOC_MISSING
-
         draft = _find_draft(pm, draft_filename)
         if draft.error:
             return draft.error
 
-        project_dir, csl_file, reference_doc_file = resolve_export_inputs(
-            draft.drafts_dir, pipeline, csl_style, reference_doc
+        gate_error = _pre_export_gate_error(
+            "export_docx", draft.path, str(Path(draft.drafts_dir).parent), draft_filename
         )
-
-        gate_error = _pre_export_gate_error("export_docx", draft.path, project_dir, draft_filename)
         if gate_error:
             return gate_error
+
+        if not pipeline._pandoc or not pipeline._pandoc.available:
+            return _DOCX_PANDOC_MISSING
+
+        _, csl_file, reference_doc_file = resolve_export_inputs(
+            draft.drafts_dir, pipeline, csl_style, reference_doc
+        )
 
         output_path = _export_output_path(draft, output_filename, ".docx")
 
@@ -131,18 +134,20 @@ def _export_pdf(
     try:
         pipeline, pm = _get_pipeline()
 
-        if not pipeline._pandoc or not pipeline._pandoc.available:
-            return _PDF_PANDOC_MISSING
-
         draft = _find_draft(pm, draft_filename)
         if draft.error:
             return draft.error
 
-        project_dir, csl_file, _ = resolve_export_inputs(draft.drafts_dir, pipeline, csl_style)
-
-        gate_error = _pre_export_gate_error("export_pdf", draft.path, project_dir, draft_filename)
+        gate_error = _pre_export_gate_error(
+            "export_pdf", draft.path, str(Path(draft.drafts_dir).parent), draft_filename
+        )
         if gate_error:
             return gate_error
+
+        if not pipeline._pandoc or not pipeline._pandoc.available:
+            return _PDF_PANDOC_MISSING
+
+        _, csl_file, _ = resolve_export_inputs(draft.drafts_dir, pipeline, csl_style)
 
         output_path = _export_output_path(draft, output_filename, ".pdf")
 

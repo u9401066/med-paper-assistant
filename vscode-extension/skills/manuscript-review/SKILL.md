@@ -27,6 +27,8 @@ LLM 語意理解 > regex 關鍵字匹配。資料用 `read_draft` MCP tool，審
 
 用 `read_draft` 取得內容 → 按 4 面向審查 → 輸出結構化報告
 
+先讀 `draft_action(action="manuscript")` 的 `outcomes`，再回到 protocol 與實際稿件。核對研究問題是否有對應的設計、結果或缺測交代。對實際觀察、推論依據、替代解釋與需要的新資料各問一次。結論強度、倫理適用性與證據語意由審閱者判斷。
+
 ### 審查面向
 
 **1. Structure**：必要章節齊全、Abstract 結構化、邏輯順序（Major if 缺少/亂序）

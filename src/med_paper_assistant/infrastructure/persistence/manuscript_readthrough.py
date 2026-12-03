@@ -5,7 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from med_paper_assistant.domain.value_objects.manuscript_claim import ManuscriptClaim, section_key
+from med_paper_assistant.domain.services.outcome_reporting import ACCOUNTED, reporting_status
+from med_paper_assistant.domain.value_objects.manuscript_claim import (
+    ManuscriptClaim,
+    OutcomePlan,
+    section_key,
+)
 
 from .manuscript_claim_store import ManuscriptClaimStore
 from .manuscript_documents import ManuscriptDocuments
@@ -18,12 +23,44 @@ class ManuscriptReadthrough:
 
     def record(self, claim: ManuscriptClaim, expected_version: int | None) -> dict[str, Any]:
         self.documents.refresh()
-        card = claim.model_dump()
+        card = claim.model_dump(exclude_none=True)
         card["sections"] = [section_key(name) for name in claim.sections]
         for source in card["sources"]:
             source.update(self.documents.locate(source["path"], source["excerpt"]))
         version = self.store.record(card, expected_version)
         return {"claim_id": claim.claim_id, "version": version, "sources": card["sources"]}
+
+    def plan_outcome(self, plan: OutcomePlan, expected_version: int | None) -> dict[str, Any]:
+        self.documents.refresh()
+        data = plan.model_dump(exclude_none=True)
+        data["section"] = section_key(plan.section)
+        if plan.protocol:
+            data["protocol"].update(
+                self.documents.locate(plan.protocol.path, plan.protocol.excerpt)
+            )
+        version = self.store.register(data, expected_version)
+        return {**data, "version": version}
+
+    def outcome_report(self, cards: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+        plans = self.store.outcomes()
+        if not plans:
+            return []
+        self.documents.refresh()
+        by_id = {c["claim_id"]: c for c in (self.inspect() if cards is None else cards)}
+        for plan in plans:
+            protocol = [plan["protocol"]] if plan.get("protocol") else []
+            plan["source_issues"] = self._source_issues({"sources": protocol})
+            plan["status"] = reporting_status(plan, by_id.get(plan["claim_id"]))
+        priority = {"primary": 0, "secondary": 1, "exploratory": 2}
+        return sorted(plans, key=lambda plan: (priority[plan["kind"]], plan["claim_id"]))
+
+    @staticmethod
+    def outstanding(outcomes: list[dict[str, Any]]) -> list[str]:
+        return [
+            f"{p['claim_id']} ({p['status']}, {p['section']})"
+            for p in outcomes
+            if p["status"] not in ACCOUNTED
+        ]
 
     def _source_issues(self, card: dict[str, Any]) -> list[dict[str, str]]:
         issues = []

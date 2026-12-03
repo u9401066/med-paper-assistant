@@ -154,6 +154,7 @@ markers = [
     "contract: repository, release, documentation, and public-surface contracts",
     "mcp: MCP SDK client/server protocol behavior",
     "smoke: process, package, or representative product-path smoke tests",
+    "edge: observable failure, mutation, concurrency, or recovery at a production boundary",
     "slow: marks tests as slow (deselect with '-m not slow')",
     "integration: marks tests requiring external services",
 ]

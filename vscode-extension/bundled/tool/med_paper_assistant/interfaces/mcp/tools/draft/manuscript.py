@@ -15,9 +15,11 @@ from med_paper_assistant.domain.services.manuscript_readthrough import (
     next_writing_task,
     reader_task,
 )
+from med_paper_assistant.domain.services.outcome_reporting import ACCOUNTED, OUTCOME_REPAIR
 from med_paper_assistant.domain.value_objects.manuscript_claim import (
     ClaimId,
     ManuscriptClaim,
+    OutcomePlan,
     Text,
     section_key,
 )
@@ -33,6 +35,10 @@ from .facade_specs import DraftArgs
 
 
 class _Record(ManuscriptClaim):
+    expected_version: int | None = Field(default=None, ge=0)
+
+
+class _Plan(OutcomePlan):
     expected_version: int | None = Field(default=None, ge=0)
 
 
@@ -67,6 +73,8 @@ def _overview(card: dict[str, Any]) -> dict[str, Any]:
         "answer": card["answer"],
         "limitation": card["limitation"],
         "editorial_note": card["editorial_note"],
+        "reasoning": card.get("reasoning"),
+        "plan_version": card.get("plan_version"),
         "sections": card["sections"],
         "source_issues": card["source_issues"],
         "unlinked_sections": card["unlinked_sections"],
@@ -84,6 +92,8 @@ def _next_call(task: dict[str, str], slug: str, filename: str) -> dict[str, Any]
     elif action == "revise_passage":
         args = {"action": "read", "filename": task["filename"]}
     elif action in {"link_passage", "recheck_source"}:
+        args = {"action": "manuscript", "topic": task["claim_id"]}
+    elif action == "reconcile_outcome":
         args = {"action": "manuscript", "topic": task["claim_id"]}
     elif action == "read_as_reader":
         return {
@@ -122,13 +132,24 @@ def _manuscript(
     paper_type = str(project.get("paper_type") or "other")
     cards = review.inspect(args.filename)
     selected = [card for card in cards if card["claim_id"] == args.topic]
-    if args.topic and not selected:
+    outcomes = review.outcome_report(cards)
+    planned = [row for row in outcomes if row["claim_id"] == args.topic]
+    if args.topic and not (selected or planned):
         raise ValueError(f"Unknown claim_id: {args.topic}")
     names = _planned_sections(root, paper_type)
     names.extend(name for card in cards for name in card["sections"] if name not in names)
     locations = review.documents.locations(names, args.filename)
     anchors = extract_concept_anchors(root)
     task = next_writing_task(cards, locations)
+    for row in planned if args.topic else outcomes:
+        if row["status"] not in ACCOUNTED:
+            task = {
+                "action": "reconcile_outcome",
+                "claim_id": row["claim_id"],
+                "section": row["section"],
+                "instruction": OUTCOME_REPAIR[row["status"]],
+            }
+            break
     result = {
         "schema": "mdpaper.manuscript.v1",
         "project": project["slug"],
@@ -137,9 +158,10 @@ def _manuscript(
         "section_files": locations,
         "reader_outline": _reader_outline(review, paper_type, locations),
         "claims": selected if args.topic else [_overview(card) for card in cards],
+        "outcomes": planned if args.topic else outcomes,
         "next_task": task,
         "suggested_call": _next_call(task, project["slug"], args.filename),
-        "verification_scope": "Current source bytes, exact source excerpts, claim versions and saved paragraphs. Check interpretation and author intent in a separate reading pass.",
+        "verification_scope": "Coverage of explicitly registered questions, current source bytes, claim versions and saved paragraphs. Authors assess protocol timing, semantic support and interpretation.",
     }
     if args.section:
         section = section_key(args.section)
@@ -160,7 +182,13 @@ def manuscript_action(action: str, args: DraftArgs) -> str:
     root = Path(project["project_path"])
     try:
         review = ManuscriptReadthrough(root)
-        if action == "record_claim":
+        if action == "plan_outcome":
+            plan = _Plan.model_validate_json(args.content)
+            result = review.plan_outcome(
+                OutcomePlan.model_validate(plan.model_dump(exclude={"expected_version"})),
+                plan.expected_version,
+            )
+        elif action == "record_claim":
             record = _Record.model_validate_json(args.content)
             claim = ManuscriptClaim.model_validate(record.model_dump(exclude={"expected_version"}))
             result = review.record(claim, record.expected_version)
@@ -184,8 +212,14 @@ def manuscript_action(action: str, args: DraftArgs) -> str:
 
 def section_claims(root: Path, section: str) -> dict[str, Any]:
     """Bring recorded answers and author constraints into the existing section brief."""
-    cards = ManuscriptReadthrough(root).inspect()
+    review = ManuscriptReadthrough(root)
+    cards = review.inspect()
+    outcomes = review.outcome_report(cards)
+    key = section_key(section)
     return {
+        "outcomes": [
+            p for p in outcomes if key in {p["section"], "methods", "discussion", "abstract"}
+        ],
         "reader_task": reader_task(section_key(section)),
         "claims": [
             {

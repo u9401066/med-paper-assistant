@@ -180,6 +180,10 @@ def _pre_export_gate_error(
 
     readthrough = ManuscriptReadthrough(Path(project_dir))
     cards = readthrough.inspect(filename=Path(draft_path).name)
+    outcomes = readthrough.outcome_report(cards)
+    gaps = readthrough.outstanding(outcomes)
+    if gaps:
+        return "❌ Outcome reporting is incomplete in this draft: " + ", ".join(gaps)
     outdated = [
         f"{card['claim_id']} ({link['section']}/{link['slot']})"
         for card in cards
@@ -194,7 +198,7 @@ def _pre_export_gate_error(
         )
 
     review_error: str | None
-    if cards:
+    if cards or outcomes:
         gate = PipelineGateValidator(Path(project_dir)).validate_phase(7)
         if gate.passed:
             return None

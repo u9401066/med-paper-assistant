@@ -9,6 +9,8 @@ from med_paper_assistant.infrastructure.persistence.manuscript_readthrough impor
     ManuscriptReadthrough,
 )
 
+pytestmark = pytest.mark.edge
+
 
 def finding(**changes):
     data = dict(
@@ -106,3 +108,42 @@ def test_source_revision_and_named_passage_slots(tmp_path: Path):
     assert [issue["status"] for issue in issues] == ["source_revision_changed"]
     with pytest.raises(ValueError, match="source has changed"):
         revised.link("travel", 1, "chapter.md", "The journey", "measure", "40 walkers")
+
+
+def test_old_database_retries_and_declared_amendments(tmp_path):
+    import sqlite3
+
+    from med_paper_assistant.domain.value_objects.manuscript_claim import OutcomePlan
+
+    work = ManuscriptReadthrough(tmp_path)
+    work.record(finding(), None)
+    # Reopen the two-table layout shipped in v1.4. Reading it must not migrate the file.
+    with sqlite3.connect(work.store.path) as old:
+        old.execute("DROP TABLE outcomes")
+    old_bytes = work.store.path.read_bytes()
+    assert work.outcome_report() == [] and work.store.path.read_bytes() == old_bytes
+    assert work.record(finding(), None)["version"] == 1
+    plan = {
+        "claim_id": "travel",
+        "kind": "exploratory",
+        "question": "How did readers choose routes?",
+        "design": "Interviews.",
+        "section": "The journey",
+    }
+    current = OutcomePlan.model_validate(plan)
+    booked = work.plan_outcome(current, None)
+    assert booked["version"] == 1 and work.outcome_report()[0]["status"] == "plan_revised"
+    amended = OutcomePlan.model_validate({**plan, "design": "Interviews and field notes."})
+    with pytest.raises(ValueError, match="amendment_reason"):
+        work.plan_outcome(amended, 1)
+    correction = OutcomePlan.model_validate(
+        {**amended.model_dump(), "amendment_reason": "Recovered field notes."}
+    )
+    assert work.plan_outcome(correction, 1)["version"] == 2
+    assert work.plan_outcome(correction, 1)["version"] == 2
+    with pytest.raises(ValueError, match="expected_version=2"):
+        work.plan_outcome(current, 1)
+    with pytest.raises(ValueError, match="plan_version=2"):
+        work.record(finding(plan_version=1), 1)
+    with pytest.raises(ValueError, match="protocol passage"):
+        OutcomePlan.model_validate({**plan, "kind": "primary"})

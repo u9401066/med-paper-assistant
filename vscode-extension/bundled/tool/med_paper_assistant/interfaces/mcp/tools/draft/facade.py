@@ -80,6 +80,7 @@ def _action_schema(action_specs: dict[str, ActionSpec]) -> str:
                 "handler": "manuscript_action",
                 "params": ["project", "filename", "topic", "section"],
             },
+            "plan_outcome": {"handler": "manuscript_action", "params": ["project", "content"]},
             "record_claim": {"handler": "manuscript_action", "params": ["project", "content"]},
             "link_claim": {
                 "handler": "manuscript_action",
@@ -92,11 +93,10 @@ def _action_schema(action_specs: dict[str, ActionSpec]) -> str:
         actions=actions,
         aliases=DRAFT_ACTION_ALIASES,
         notes=[
-            "Use action='list_drafts' to list draft files.",
             "Use action='brief' before drafting a section to load Golden Thread, plan, evidence, neighbor handoffs, and thinking scaffold.",
             "Use action='thread' to inspect or update .memory/narrative-thread.yaml.",
-            "Use manuscript for the next writing task. Supply topic=claim_id for source locators and passage details.",
-            "record_claim takes JSON with claim_id, question, answer, relation, limitation, sources [{path, excerpt, role}], sections and optional editorial_note. To revise supply expected_version.",
+            "Use manuscript for the next writing task. plan_outcome JSON takes claim_id, kind (primary/secondary/exploratory), question, design, section, protocol {path, excerpt, role}. Changes need expected_version and amendment_reason.",
+            "record_claim JSON takes claim_id, question, answer, relation, limitation, sources [{path, excerpt, role}], sections, optional editorial_note and expected_version. Declared outcomes need plan_version and empirical answers need reasoning {observation, warrant, alternative, discriminating_evidence}.",
             "relation: supported, partial, contradicted, unresolved. Source roles: user_primary_material, claim_evidence, method_authority. An unresolved answer may have an empty sources list.",
             "link_claim takes content JSON {claim_id, version, slot?}, filename, section and an exact target_text from the saved paragraph.",
             "After removing a previously linked claim from the draft, supply retire_reason in link_claim content for that slot. Its history is retained.",
@@ -143,7 +143,7 @@ def _post_write_suffix(
 
 async def _draft_action(groups: ToolGroups, args: DraftArgs) -> str:
     normalized = normalize_facade_action(args.action, DRAFT_ACTION_ALIASES)
-    if normalized in {"manuscript", "record_claim", "link_claim"}:
+    if normalized in {"manuscript", "plan_outcome", "record_claim", "link_claim"}:
         return manuscript_action(normalized, args)
 
     write_filename, write_content = args.filename, args.content
@@ -233,7 +233,7 @@ def register_draft_facade_tools(
     ) -> str:
         """Run manuscript drafting actions through one stable entrypoint.
 
-        Actions: manuscript, record_claim, link_claim, brief, thread, check_order, draft_section, write, list, read, delete,
+        Actions: manuscript, plan_outcome, record_claim, link_claim, brief, thread, check_order, draft_section, write, list, read, delete,
         insert_citation, sync_references, count_words, list_citations, patch,
         suggest_citations, scan_citations, insert_figure, insert_table, list_assets.
         """

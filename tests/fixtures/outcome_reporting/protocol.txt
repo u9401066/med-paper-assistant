@@ -1,0 +1,3 @@
+Teaching protocol, revision 1.
+Primary outcome: completed tasks among ten attempts in each period.
+Secondary outcome: time per completed task in each period.

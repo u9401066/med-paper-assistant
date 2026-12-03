@@ -89,7 +89,7 @@ description: |
 ## 🔒 受保護內容
 
 - Introduction 開頭/結尾必須呼應 🔒 NOVELTY
-- Discussion 必須逐條強調 🔒 SELLING POINTS
+- Discussion 逐條對照 🔒 SELLING POINTS 與實際觀察。記錄哪些得到支持、相反或尚無法判斷，保留作者原有的受保護構想。
 - 不可刪除或弱化 🔒 區塊。修改前必須詢問用戶
 
 ---
@@ -135,7 +135,7 @@ description: |
 1. **Study Design & Setting**：研究類型、單/多中心、時間範圍
 2. **Participants**：納入/排除標準、年齡、母群體
 3. **Intervention / Exposure**：介入描述或暴露定義
-4. **Outcomes**：Primary + Secondary endpoints，明確定義
+4. **Outcomes**：從研究計畫逐項登錄主要與次要結果、測量方式及觀察期間。分析後提出的問題標為 exploratory。見 [登錄與對帳範例](references/single-agent-manuscript.md#account-for-the-outcomes-the-protocol-promised)。
 5. **Statistical Analysis**：分析方法、軟體版本、顯著性標準
 
 **時態（Hook B9 CRITICAL）：**
@@ -170,7 +170,7 @@ description: |
 
 1. **Participant Flow**：篩選→納入→分析的人數（搭配 CONSORT 流程圖）
 2. **Baseline Characteristics**：Table 1 描述，組間比較
-3. **Primary Outcome**：主要結果 + 效果量 + 95% CI + p-value
+3. **Primary Outcome**：依設計報告觀察值、分母、比較與可得的不確定性。缺少結果時說明原因及影響。
 4. **Secondary Outcomes**：次要結果分組報告
 5. **Adverse Events / Safety**：如適用
 
@@ -190,13 +190,13 @@ description: |
 
 - ✅ 報告精確 p-value（p = 0.032），不只用 p < 0.05
 - 🚫 禁止 「p = 0.000」→ 應寫 p < 0.001
-- ✅ 效果量（OR, HR, RR, MD, Cohen's d）必須伴隨 p-value
-- ✅ 所有效果量應附帶 95% CI
+- ✅ 使用推論分析時報告估計值及合適的不確定性，例如信賴區間或可信區間。
+- ✅ 依研究計畫報告實際採用的檢定。描述性與質性研究呈現相應的資料和限制。
 
 **Checklist：**
 
 - [ ] 有明確的參與者篩選數字
-- [ ] Primary outcome 有 effect size + 95% CI + p-value
+- [ ] 每個登錄結果有正文段落，能找回觀察資料或讀到資料缺失的交代
 - [ ] 無解讀性語言（B11 PASS）
 - [ ] 全部用過去式
 - [ ] 圖表有正文敘述對應
@@ -218,7 +218,7 @@ description: |
 
 - ✅ 必須包含 "limitation" / "weakness" / "shortcoming"
 - ✅ 至少提 2-3 個具體限制：研究設計、樣本量、追蹤時間、選擇偏差等
-- ✅ 對每個限制解釋為什麼不影響主要結論（或承認可能影響方向）
+- ✅ 對重要限制說明它如何改變推論，並指出能區分替代解釋的資料
 
 **Hedging 控制（Hook B15）：**
 
@@ -248,7 +248,7 @@ description: |
 
 1. **Background** (2-3 句)：問題 + gap + 目的
 2. **Methods** (3-4 句)：設計、受試者、主要測量
-3. **Results** (3-5 句)：主要結果 + 關鍵數字 + p-values
+3. **Results** (3-5 句)：主要觀察、適用的數字及不確定性
 4. **Conclusions** (1-2 句)：核心發現 + 意義
 
 **規則：**

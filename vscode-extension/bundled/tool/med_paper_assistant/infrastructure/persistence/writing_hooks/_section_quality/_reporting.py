@@ -170,7 +170,7 @@ def _effect_size_issues(
                 severity="WARNING",
                 section="Results",
                 message=f"Found {p_value_count} p-values but no effect size measures",
-                suggestion="Report effect sizes (OR, HR, RR, Cohen's d, etc.) alongside p-values. Modern standards require both.",
+                suggestion="Report the size and direction of the observed comparison where the design permits.",
             )
         )
 
@@ -181,7 +181,7 @@ def _effect_size_issues(
                 severity="WARNING",
                 section="Results",
                 message=f"Found {effect_sizes_found} effect size(s) but no confidence intervals",
-                suggestion="Report 95% CI alongside all effect sizes (e.g., OR = 2.3, 95% CI 1.2-4.5)",
+                suggestion="Report an uncertainty interval appropriate to the analysis or explain why one is unavailable.",
             )
         )
     return issues
@@ -216,7 +216,7 @@ class ReportingHooksMixin:
         """
         Hook B16: Verify statistical reporting completeness.
 
-        Modern standards require effect sizes, CI, exact p-values.
+        Check reported estimates, intervals and p-values in the context of the analysis.
         No "p = 0.000" (should be p < 0.001).
         """
         issues: list[HookIssue] = []

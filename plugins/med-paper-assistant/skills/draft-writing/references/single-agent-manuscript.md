@@ -17,6 +17,31 @@ For a synthetic table at `results/attendance.csv` containing the row `later,40,5
 
 Choose `supported`, `partial`, `contradicted`, or `unresolved` against the question or expectation stated on the card. An unresolved answer can have an empty source list. State what information is missing. Use `claim_evidence` for a source study, `method_authority` for a methodological source, or `user_primary_material` for a study's own inputs. A local UTF-8 excerpt can come from `data/`, `results/`, `assets/`, `uploads/` or `references/`. For PDFs, use the text extraction from the recorded source revision and retain its page/table locator. Check the original source before declaring the relation.
 
+## Account for the outcomes the protocol promised
+
+Before reading the results, reopen the dated protocol or approved analysis plan. Register each primary and secondary question independently with `draft_action(action="plan_outcome")`. Include the actual design, the section that will report the answer and an exact protocol passage. The tool verifies its bytes and locator. The author evaluates when the protocol was written. Label a question generated during analysis `exploratory`. A qualitative theme or a review's planned synthesis can use its own reporting heading.
+
+Send this object serialized as the existing `content` string. In this teaching example the protocol lives in the project's `results/` directory.
+
+```json
+{
+  "claim_id": "count",
+  "kind": "primary",
+  "question": "Did the proportion of completed tasks differ between periods?",
+  "design": "Compare completed tasks among ten attempts in each period.",
+  "section": "Findings",
+  "protocol": {
+    "path": "results/protocol.txt",
+    "excerpt": "Primary outcome: completed tasks among ten attempts in each period.",
+    "role": "user_primary_material"
+  }
+}
+```
+
+Use the returned version for `plan_version` on `record_claim`. For an observed answer, attach the actual result and a `reasoning` object with four fields. Here, `observation` is “8/10 in each period.” The `warrant` is that the definitions and denominators permit a descriptive comparison. The `alternative` is a shift in task difficulty. For `discriminating_evidence`, record the task-level measurements needed to assess it. Equal counts alone leave equivalence and causation unresolved. For a result that cannot be computed, set `relation="unresolved"`, state the missing material and its consequence, then link the disclosure in the named section. An unreported outcome and an openly unavailable one have different review outcomes.
+
+Register the secondary question even when its measurements are missing. Use `manuscript` to read both declarations and their status. A current `link_claim` in the declared section is required for each. A protocol revision needs `expected_version` and `amendment_reason`. Reassess the answer with the new `plan_version`, then reread and link the revised prose. Review checks project-wide coverage. DOCX and PDF additionally check the file selected for export. Existing projects can start recording declarations at any point.
+
 ## 2. Compose the paper for a reader
 
 Use the returned next task, then call `draft_action(action="brief", section=...)`. Give each paragraph one job. Write its question in the margin first, choose the evidence that answers it, and decide what the reader needs next. Write the actual prose with `write` or `patch`. Existing drafts can enter this workflow mid-revision.

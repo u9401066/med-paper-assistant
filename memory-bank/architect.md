@@ -1,5 +1,9 @@
 # Architect
 
+## v1.5.0 · 可檢查的研究承諾
+
+專案既有 SQLite 增加具版本的 outcomes。Domain 判斷登錄項目是否已有當前證據與指定章節的段落。既有 claim 保留原格式；修訂研究計畫後須依新版重新確認主張。Phase 7 與匯出共用相同判斷。
+
 ## 2026-12-03 · v1.4.0 單一 agent 全稿寫作
 
 Domain 定義主張與讀者任務，Infrastructure 在專案 `.memory/manuscript-claims.sqlite3` 保存主張版本及段落定位。每次讀取都從當前來源與稿件重新定位，compact 與 full 介面共用相同路徑。

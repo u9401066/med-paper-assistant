@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ..manuscript_readthrough import ManuscriptReadthrough
 from ._base import GateBase
 from ._review_evidence import (
     final_artifact_check,
@@ -148,6 +149,18 @@ class ReviewPhaseMixin(GateBase):
         )
 
         snapshot = _load_snapshot(loop_state)
+        review = ManuscriptReadthrough(self._project_dir)
+        outcomes = review.outcome_report()
+        if outcomes:
+            missing = review.outstanding(outcomes)
+            checks.append(
+                GateCheck(
+                    name="review:outcome_reporting",
+                    description="Declared outcomes have a current result or a disclosed reason in the manuscript",
+                    passed=not missing,
+                    details=", ".join(missing) or f"{len(outcomes)} accounted for",
+                )
+            )
         checks.extend(_state_checks(snapshot))
         checks.extend(self._round_artifact_checks(snapshot.rounds_completed))
         checks.extend(self._round_evidence_checks(snapshot.rounds))

@@ -38,6 +38,10 @@ class ManuscriptClaimStore:
                     "PRIMARY KEY(id, version))"
                 )
                 db.execute(
+                    "CREATE TABLE IF NOT EXISTS outcomes (id TEXT, version INTEGER, payload TEXT, "
+                    "PRIMARY KEY(id, version))"
+                )
+                db.execute(
                     "CREATE TABLE IF NOT EXISTS passages (seq INTEGER PRIMARY KEY, id TEXT, version INTEGER, "
                     "filename TEXT, section TEXT, slot TEXT, quote TEXT, paragraph_sha256 TEXT)"
                 )
@@ -71,23 +75,62 @@ class ManuscriptClaimStore:
         return claims, links
 
     def record(self, card: dict[str, Any], expected_version: int | None) -> int:
-        payload = json.dumps(card, ensure_ascii=False, sort_keys=True)
         with self._connection(write=True) as db:
-            last = db.execute(
-                "SELECT version, payload FROM claims WHERE id=? ORDER BY version DESC LIMIT 1",
-                (card["claim_id"],),
-            ).fetchone()
-            if last and last["payload"] == payload:
-                return int(last["version"])
-            version = int(last["version"]) if last else 0
-            if (expected_version or 0) != version:
-                raise ValueError(
-                    f"Claim changed. Re-read manuscript and supply expected_version={version}."
-                )
-            db.execute(
-                "INSERT INTO claims VALUES (?, ?, ?)", (card["claim_id"], version + 1, payload)
+            plan = db.execute(
+                "SELECT MAX(version) FROM outcomes WHERE id=?", (card["claim_id"],)
+            ).fetchone()[0]
+            if card.get("plan_version") != plan:
+                raise ValueError(f"Read the current declaration and use plan_version={plan}.")
+            return self._save_version(db, card, expected_version, outcome=False)
+
+    @staticmethod
+    def _save_version(
+        db: sqlite3.Connection, data: dict[str, Any], expected_version: int | None, *, outcome: bool
+    ) -> int:
+        key = data["claim_id"]
+        payload = json.dumps(data, ensure_ascii=False, sort_keys=True)
+        select = (
+            "SELECT version, payload FROM outcomes WHERE id=? ORDER BY version DESC LIMIT 1"
+            if outcome
+            else "SELECT version, payload FROM claims WHERE id=? ORDER BY version DESC LIMIT 1"
+        )
+        last = db.execute(select, (key,)).fetchone()
+        if last and last["payload"] == payload:
+            return int(last["version"])
+        version = int(last["version"]) if last else 0
+        if (expected_version or 0) != version:
+            raise ValueError(
+                f"Record changed. Re-read manuscript and supply expected_version={version}."
             )
-            return version + 1
+        if outcome and version and not data.get("amendment_reason"):
+            raise ValueError("Changing a declaration requires an amendment_reason.")
+        insert = (
+            "INSERT INTO outcomes VALUES (?, ?, ?)"
+            if outcome
+            else "INSERT INTO claims VALUES (?, ?, ?)"
+        )
+        db.execute(insert, (key, version + 1, payload))
+        return version + 1
+
+    def register(self, plan: dict[str, Any], expected_version: int | None) -> int:
+        with self._connection(write=True) as db:
+            return self._save_version(db, plan, expected_version, outcome=True)
+
+    def outcomes(self) -> list[dict[str, Any]]:
+        if not self.path.is_file():
+            return []
+        with self._connection() as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='outcomes'"
+            ).fetchone():
+                return []
+            return [
+                {**json.loads(row["payload"]), "version": row["version"]}
+                for row in db.execute(
+                    "SELECT payload, version FROM outcomes JOIN "
+                    "(SELECT id, MAX(version) AS version FROM outcomes GROUP BY id) USING (id, version) ORDER BY id"
+                )
+            ]
 
     def link(
         self,
