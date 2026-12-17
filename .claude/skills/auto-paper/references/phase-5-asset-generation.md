@@ -14,6 +14,10 @@
 - **流程圖**保留可編輯來源及對應渲染圖，逐項驗證分支與人數。宿主缺少渲染器時保留待辦。**資料圖**必須出自可重算的數據與方法。森林圖與漏斗圖需可查回效應量、方向及納入研究，不接受生成式仿圖。
 - **所有路徑**在專案 results/figures/ 保存有版本的實檔，在 .audit/ 記下來源、工具、模型與版本（未知明記）、授權範圍、依據、SHA-256 和所需揭露。開圖核對內容、標籤、裁切及浮水印。依下方 flow_diagram 步驟 3–4 用 analysis_action 審圖、插入及查驗匯出。圖或圖說有變動須重審。無法取得檔案、缺權限或未通過就記錄缺件，交作者裁決。
 
+宿主原生生圖時，將 `host_generation` 物件交給 `analysis_action(action="review_asset", ...)`。未提供能力用 `status="unavailable"`，徵詢作者交圖或另行授權。拒絕分享用 `status="declined"`，停止，不得另送服務。這兩種狀態不產生通過收據，不能拿同名舊圖替代。
+
+成功時提供 `status="generated"`、`purpose="schematic"`、`source`（宿主、模型、版本）、`sha256`（本機圖檔）及 `disclosure`（圖說內逐字揭露）。僅在確認分享範圍、期刊政策及未含敏感資料後，才能將 `sharing_authorized`、`journal_allows`、`no_sensitive_data` 各設為 true。若無法確認，停止並交給作者。聲明、圖檔和圖說一起接受審查，圖檔換版必須重新審查。
+
 每個 section 寫作前，依 asset_plan 生成所需資產：
 
 ```

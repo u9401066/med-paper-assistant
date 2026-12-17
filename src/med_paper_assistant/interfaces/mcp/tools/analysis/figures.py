@@ -118,6 +118,52 @@ def _inspect_asset(
     return integrity, integrity_receipt
 
 
+def _review_target(
+    project: Optional[str], asset_type: str, filename: str, host_generation: dict[str, Any] | None
+) -> tuple[str, str, str, str]:
+    """Resolve only available, authorized inputs and check that host rasters decode."""
+    if host_generation is not None:
+        status = host_generation.get("status")
+        if status == "unavailable":
+            return (
+                "",
+                "",
+                "",
+                "❌ Host unavailable. Request an author figure or a separately authorized tool.",
+            )
+        if status == "declined":
+            return (
+                "",
+                "",
+                "",
+                "❌ Sharing declined. Stop generation and do not send data to another service.",
+            )
+        if asset_type != "figure" or status != "generated":
+            return "", "", "", "❌ Host generation is restricted to declared schematics."
+
+    filename, error = _normalize_review_filename(asset_type, filename)
+    if error:
+        return "", "", "", error
+
+    project_path = _get_project_path(project)
+    if not project_path:
+        return "", "", "", "❌ No active project."
+
+    asset_path, error = _locate_review_asset(project_path, asset_type, filename)
+    if error:
+        return "", "", "", error
+
+    if host_generation is not None and Path(filename).suffix.lower() != ".svg":
+        try:
+            from PIL import Image
+
+            with Image.open(asset_path) as image:
+                image.load()
+        except (ImportError, OSError, ValueError, SyntaxError):
+            return "", "", "", "❌ Host image could not be decoded. Supply a valid rendered image."
+    return project_path, filename, asset_path, ""
+
+
 def _review_asset(
     asset_type: str,
     filename: str,
@@ -127,6 +173,7 @@ def _review_asset(
     evidence_excerpt: str,
     project: Optional[str],
     visible_watermark_review: str,
+    host_generation: dict[str, Any] | None = None,
 ) -> str:
     log_tool_call(
         "review_asset_for_insertion",
@@ -137,21 +184,14 @@ def _review_asset(
     if guard_error:
         return guard_error
 
-    filename, error = _normalize_review_filename(asset_type, filename)
+    project_path, filename, asset_path, error = _review_target(
+        project, asset_type, filename, host_generation
+    )
     if error:
         return error
-
     valid_inputs, error_msg = _validate_review_inputs(observations, rationale, proposed_caption)
     if not valid_inputs:
         return error_msg
-
-    project_path = _get_project_path(project)
-    if not project_path:
-        return "❌ No active project."
-
-    asset_path, error = _locate_review_asset(project_path, asset_type, filename)
-    if error:
-        return error
 
     asset_rel = _relative_asset_path(project_path, asset_type, filename)
     tracker = _get_tracker(project_path)
@@ -165,7 +205,14 @@ def _review_asset(
         "visible_watermark_review": visible_watermark_review,
     }
     return _record_review(
-        tracker, asset_type, filename, asset_rel, review, integrity, integrity_receipt
+        tracker,
+        asset_type,
+        filename,
+        asset_rel,
+        review,
+        integrity,
+        integrity_receipt,
+        host_generation,
     )
 
 

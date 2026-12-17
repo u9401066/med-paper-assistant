@@ -45,6 +45,7 @@ def register_analysis_facade_tools(
         proposed_caption: str = "",
         evidence_excerpt: str = "",
         visible_watermark_review: str = "",
+        host_generation: dict[str, Any] | None = None,
         figure_number: int = 0,
         table_number: int = 0,
         draft_filename: str = "",
@@ -68,11 +69,9 @@ def register_analysis_facade_tools(
         Run data analysis and figure/table asset actions through one stable entrypoint.
 
         Actions:
-        - analyze_dataset
-        - run_statistical_test
-        - create_plot
-        - generate_table_one
-        - review_asset
+        - analyze_dataset, run_statistical_test
+        - create_plot, generate_table_one
+        - review_asset (provide host_generation for host-generated schematics)
         - insert_figure
         - insert_table
         - list_assets
@@ -151,6 +150,7 @@ def register_analysis_facade_tools(
                     "proposed_caption": proposed_caption or caption,
                     "evidence_excerpt": evidence_excerpt,
                     "visible_watermark_review": visible_watermark_review,
+                    "host_generation": host_generation,
                     "project": project,
                 },
             ),

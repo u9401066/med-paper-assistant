@@ -89,3 +89,9 @@
 - 新版先在空目錄驗證，舊版移到該文獻的 `.revisions/`。舊分析不再供撰稿使用。系統列出能由 citation key 或別名找到的 Markdown 引用行號。作者仍須核對間接引用、外部文件與尚未插入引文的主張。發布的匯出檔與手動筆記不會自動改寫。
 - `tests/test_asset_aware_provider_smoke.py` 使用鎖版 v1.4.1 的 PyMuPDFExtractor、ManifestGenerator 和 SegmentationService。以兩份本機合成 PDF 及測試用 block、儲存介面重播頁碼變動，拒收混版 PDF 來源、Markdown 和 locator 雜湊。未實測遠端服務或 OCR。舊格式未附的雜湊無法回溯認證。
 - 重播提供者案例時，在鎖定的 Asset-Aware 子模組以 `uv sync --frozen --no-dev` 建立獨立環境。在 mdpaper 設定 `ASSET_AWARE_PYTHON` 指向該環境的 Python 絕對路徑，選測 `python -m pytest -q -m integration tests/test_asset_aware_provider_smoke.py`。
+
+### Phase A3c · 宿主示意圖
+
+`tests/test_asset_review_flow.py` 使用合成 PNG 驗收宿主聲明，並走既有審圖、內容完整性與插圖流程。缺席或拒絕時停止。替換檔案後，原審圖收據失效。測例另涵蓋解碼失敗、權限未確認、未揭露、統計圖與流程圖冒用示意圖路徑。欄位見[圖表技能](../../.claude/skills/auto-paper/references/phase-5-asset-generation.md)。
+
+`host_generation` 由宿主主動申報。程式可核對欄位、檔案和圖說，無法自行判斷未申報圖片的來源、作者授權真偽或期刊最新規定。這次沒有呼叫真實生圖宿主或付費服務。跨宿主實測列在 A6，最終背書由作者負責。

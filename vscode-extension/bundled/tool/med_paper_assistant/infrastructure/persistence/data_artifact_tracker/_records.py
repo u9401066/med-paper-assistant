@@ -64,6 +64,7 @@ class _RecordMixin(_StorageMixin):
         evidence_excerpt: str | None = None,
         content_integrity_receipt_id: str | None = None,
         visible_watermark_review: str | None = None,
+        host_generation: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Record an auditable asset review receipt before insertion/caption writing.
 
@@ -75,7 +76,7 @@ class _RecordMixin(_StorageMixin):
         normalized_path = self._normalize_path(asset_path)
         reviews: list[dict[str, Any]] = data.setdefault("asset_reviews", [])
 
-        entry = {
+        entry: dict[str, Any] = {
             "id": f"AR-{len(reviews) + 1:03d}",
             "asset_type": asset_type,
             "asset_path": normalized_path,
@@ -87,6 +88,8 @@ class _RecordMixin(_StorageMixin):
             "visible_watermark_review": (visible_watermark_review or "").strip(),
             "timestamp": datetime.now().isoformat(),
         }
+        if host_generation is not None:
+            entry["host_generation"] = host_generation
         reviews.append(entry)
         self._save()
         logger.info("Recorded asset review: %s (%s %s)", entry["id"], asset_type, normalized_path)

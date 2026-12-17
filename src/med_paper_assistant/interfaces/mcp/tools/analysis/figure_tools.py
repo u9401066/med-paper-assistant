@@ -25,6 +25,7 @@ def _register_review_tool(
         evidence_excerpt: str = "",
         project: Optional[str] = None,
         visible_watermark_review: str = "",
+        host_generation: dict[str, Any] | None = None,
     ) -> str:
         """
         Record an auditable asset review receipt before inserting a figure/table.
@@ -41,6 +42,9 @@ def _register_review_tool(
             proposed_caption: The caption to be used later in insert_figure/table
             evidence_excerpt: Optional verbatim excerpt from a table or source note
             project: Project slug (uses current if omitted)
+            host_generation: For host images, declare status (unavailable, declined, generated).
+                Generated schematics require purpose=schematic, source, sha256, disclosure
+                in caption, sharing_authorized, journal_allows and no_sensitive_data.
             visible_watermark_review: Required documented human conclusion when the
                 conservative image heuristic returns HUMAN_REVIEW or UNCERTAIN
         """
@@ -53,6 +57,7 @@ def _register_review_tool(
             evidence_excerpt,
             project,
             visible_watermark_review,
+            host_generation,
         )
 
     return {"review_asset_for_insertion": review_asset_for_insertion}

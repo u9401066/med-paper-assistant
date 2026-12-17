@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Host-generated schematics now carry source, permissions, image hash and caption disclosure in asset reviews. Missing capability and declined sharing stop before registration.
+
 - Bind reference analysis to the local file and Asset-Aware extraction. Explicit replacements archive previous sources, invalidate locators and require a fresh revision for analysis.
 
 - Added PubMed and Zotero reference reconciliation, publication notice checks, preservation of author notes and a replayable smoke test for both import orders. Explicit DOI resolution now checks the copied full-text path.

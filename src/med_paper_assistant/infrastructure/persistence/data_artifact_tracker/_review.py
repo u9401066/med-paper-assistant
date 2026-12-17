@@ -6,6 +6,8 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
+from med_paper_assistant.domain.value_objects.host_schematic import HostSchematic
+
 from ._receipt_gate import (
     check_asset_identity,
     check_live_receipt,
@@ -39,6 +41,17 @@ class _ReviewMixin(_RecordMixin):
         integrity_ok, integrity_detail = self._integrity_receipt_satisfies_review(review)
         if not integrity_ok:
             return False, integrity_detail
+
+        if "host_generation" in review:
+            try:
+                host = HostSchematic.model_validate(review["host_generation"])
+            except ValueError:
+                return False, "invalid host schematic declaration"
+            receipt = self.get_content_integrity_receipt(
+                asset_path, receipt_id=review["content_integrity_receipt_id"], asset_type=asset_type
+            )
+            if not receipt or not host.accepts(proposed_caption, receipt["file"]["sha256"]):
+                return False, "host schematic disclosure, authorization or file mismatch"
 
         observations = review.get("observations", [])
         if len(observations) < 2:

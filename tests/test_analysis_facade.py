@@ -128,6 +128,7 @@ def test_analysis_action_forwards_watermark_review_on_compact_surface():
     result = __import__("asyncio").run(
         handlers["analysis_action"](
             action="review_asset",
+            host_generation={"status": "declined"},
             asset_type="figure",
             filename="flow.png",
             observations="Two groups|Counts shown",
@@ -146,3 +147,4 @@ def test_analysis_action_forwards_watermark_review_on_compact_surface():
         "Reviewer inspected the original and documented the reuse decision."
     )
     assert review_calls["project"] == "demo"
+    assert review_calls["host_generation"] == {"status": "declined"}

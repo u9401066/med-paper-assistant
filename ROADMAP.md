@@ -30,7 +30,7 @@ flowchart LR
 - [x] A3 加入 Phase 5 統計來源及 Phase 9／11 混檔反例的局部防護與回歸測試。範圍見[關卡說明](docs/design/phase-gate-contract.md)。
 - [x] A3a 核對四個 gitlink、五份鎖版封存包與技能來源。將 v1 結構及語義正反例移到[共用測例](schemas/research/conformance-v1.json)。納入宿主可直接完成示意圖的規則。
 - [x] A3b 以同一筆合成文獻驗收鎖版 PubMed 快取與 Zotero Keeper 的雙向儲存順序。核對實際載入版本、識別碼、作者順序、撤稿通知、筆記及 DOI 轉 PMID 的全文路徑。測試邊界見[相容性說明](docs/design/dependencies-and-models.md)。
-- [ ] A3c 測試 Asset-Aware 全文換版、舊定位失效與重新審查，另驗宿主生圖的缺席、拒絕及替換。
+- [x] A3c 用鎖版 Asset-Aware 驗證全文換版、舊定位失效及重新審查。用合成圖測試宿主生圖缺席、拒絕及替換。[測試邊界](docs/design/dependencies-and-models.md)另列真實宿主待驗項目。
 
 - [ ] A4 將每項主要估計值連到可重算的結果 ID、組別、時間窗與分母。區分引用與自有分析，涵蓋捨入和單位換算。支援既有外部結果，不限定 RDE。
 - [ ] A5 完成交付清單的引用、圖說、方法、審查與依賴版本綁定，提供獨立的作者背書介面。變更檔案須使對應決策過期。禁止將技術通過當成投稿許可。

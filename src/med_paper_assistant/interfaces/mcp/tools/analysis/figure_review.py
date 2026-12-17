@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 from typing import Any, Literal, cast
 
+from med_paper_assistant.domain.value_objects.host_schematic import HostSchematic
 from med_paper_assistant.infrastructure.persistence import DataArtifactTracker
 from med_paper_assistant.shared.path_guard import normalize_relative_filename, resolve_child_path
 from med_paper_assistant.shared.rendered_figure import resolve_rendered_figure
@@ -142,6 +143,7 @@ def _record_review(
     review: dict[str, str],
     integrity: Any,
     integrity_receipt: dict,
+    host_generation: dict[str, Any] | None = None,
 ) -> str:
     """Apply the integrity gate, record the asset review receipt and render the result."""
     gate_message = _integrity_gate_message(
@@ -149,6 +151,15 @@ def _record_review(
     )
     if gate_message:
         return gate_message
+
+    if host_generation is not None:
+        try:
+            declaration = HostSchematic.model_validate(host_generation)
+        except ValueError:
+            return "❌ Invalid host schematic declaration. Check source, purpose and disclosure."
+        if not declaration.accepts(review["proposed_caption"], integrity_receipt["file"]["sha256"]):
+            return "❌ Check host schematic permissions, disclosure and current file hash."
+        host_generation = declaration.model_dump()
 
     observation_items = [o.strip() for o in review["observations"].split("|") if o.strip()]
     receipt = tracker.record_asset_review(
@@ -160,6 +171,7 @@ def _record_review(
         evidence_excerpt=review["evidence_excerpt"],
         content_integrity_receipt_id=integrity_receipt["id"],
         visible_watermark_review=review["visible_watermark_review"],
+        host_generation=host_generation,
     )
 
     result = _render_review_recorded(

@@ -1,5 +1,9 @@
 # Active Context
 
+## Phase A3c · 宿主示意圖
+
+已測試宣告缺席、拒絕、授權與揭露不合格、圖片損壞、雜湊換版與重新審圖。使用本機合成圖檔，未向外部服務傳送資料。A4 接續處理估計值、分母、組別和時間窗。A6 驗證真實宿主及委派。
+
 ## Phase A3c · 全文
 
 同一 PMID 換版保留引用鍵和舊資料。以鎖版 Asset-Aware v1.4.1 解析兩個合成 PDF，核對第 1 頁至第 2 頁的定位移動，拒收跨版 manifest、segmentation 及 blocks。另經 compact stdio 重讀與重審。舊單檔雜湊分析須重審。

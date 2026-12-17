@@ -618,3 +618,86 @@ def test_invalid_c2pa_receipt_blocks_review_gate(figure_tool_funcs, monkeypatch)
     integrity = tracker.get_content_integrity_receipt("results/figures/consort.png")
     assert integrity is not None
     assert integrity["gate_status"] == "BLOCK"
+
+
+def _host_review(tools, project, **changes):
+    import hashlib
+
+    image = project / "results/figures/consort.png"
+    declaration = {
+        "status": "generated",
+        "purpose": "schematic",
+        "source": "Synthetic test host",
+        "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+        "disclosure": "AI-assisted schematic",
+        "sharing_authorized": True,
+        "journal_allows": True,
+        "no_sensitive_data": True,
+        **changes,
+    }
+    return tools["review_asset_for_insertion"](
+        asset_type="figure",
+        filename=image.name,
+        project="project",
+        observations="Single background|No numerical evidence",
+        rationale="The caption identifies this synthetic illustration and its origin.",
+        proposed_caption="Concept overview. AI-assisted schematic",
+        visible_watermark_review=_HUMAN_RASTER_REVIEW,
+        host_generation=declaration,
+    )
+
+
+@pytest.mark.parametrize("status", ["unavailable", "declined"])
+def test_host_stop_never_reuses_an_existing_file(figure_tool_funcs, status):
+    tools, project = figure_tool_funcs
+    result = _host_review(tools, project, status=status)
+    assert status in result
+    assert not (project / ".audit/data-artifacts.yaml").exists()
+    assert not (project / "results/manifest.json").exists()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"sharing_authorized": False},
+        {"journal_allows": False},
+        {"no_sensitive_data": False},
+        {"purpose": "forest_plot"},
+        {"purpose": "flowchart"},
+        {"source": " "},
+        {"disclosure": "Missing disclosure"},
+        {"sha256": "a" * 64},
+    ],
+)
+def test_host_rejects_ineligible_or_unbound_output(figure_tool_funcs, change):
+    tools, project = figure_tool_funcs
+    result = _host_review(tools, project, **change)
+    assert "❌" in result and "Asset Review Recorded" not in result
+    tracker = DataArtifactTracker(project / ".audit", project)
+    assert not tracker.get_asset_review("results/figures/consort.png", asset_type="figure")
+
+
+def test_host_changed_bytes_need_fresh_review(figure_tool_funcs):
+    from PIL import Image
+
+    tools, project = figure_tool_funcs
+    assert "Asset Review Recorded" in _host_review(tools, project)
+    path = project / "results/figures/consort.png"
+    Image.new("RGB", (320, 320), color=(115, 163, 210)).save(path)
+    kwargs = dict(
+        filename=path.name, caption="Concept overview. AI-assisted schematic", project="project"
+    )
+    assert "blocked" in tools["insert_figure"](**kwargs)
+    assert "Asset Review Recorded" in _host_review(tools, project)
+    assert "Figure 1 Registered" in tools["insert_figure"](**kwargs)
+    reviews = yaml.safe_load((project / ".audit/data-artifacts.yaml").read_text())["asset_reviews"]
+    first, second = [r["host_generation"] for r in reviews]
+    assert first["sha256"] != second["sha256"]
+    assert second["source"] == "Synthetic test host"
+
+
+def test_host_corrupt_raster_cannot_be_approved_by_text(figure_tool_funcs):
+    tools, project = figure_tool_funcs
+    (project / "results/figures/consort.png").write_bytes(b"invalid image")
+    assert "could not be decoded" in _host_review(tools, project)
+    assert not (project / ".audit/data-artifacts.yaml").exists()

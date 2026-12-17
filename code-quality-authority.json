@@ -12,10 +12,10 @@
     "function": 50
   },
   "summary": {
-    "filesScanned": 488,
+    "filesScanned": 489,
     "definitionsScanned": {
-      "class": 345,
-      "function": 2583
+      "class": 346,
+      "function": 2585
     },
     "violations": {
       "file": 5,
