@@ -56,6 +56,7 @@ def test_compact_reference_surface_keeps_only_safe_direct_verb_and_facade() -> N
         "get_reference_for_analysis",
         "save_reference_analysis",
         "get_reference_evidence_pack",
+        "import_local_papers",
         "reference_action",
     } == set(handlers)
 
@@ -103,6 +104,7 @@ async def test_reference_action_list_returns_machine_readable_schema() -> None:
     assert payload["tool"] == "reference_action"
     assert {
         "save_agent",
+        "import_local",
         "list",
         "list_saved",
         "search",
@@ -196,6 +198,7 @@ async def test_reference_action_list_returns_machine_readable_schema() -> None:
                 "limitations": "Small sample",
                 "usage_sections": "Discussion",
                 "relevance_score": 4,
+                "expected_source_revision_sha256": "a" * 64,
                 "project": "demo",
             },
             {
@@ -206,6 +209,7 @@ async def test_reference_action_list_returns_machine_readable_schema() -> None:
                 "limitations": "Small sample",
                 "usage_sections": "Discussion",
                 "relevance_score": 4,
+                "expected_source_revision_sha256": "a" * 64,
                 "project": "demo",
             },
         ),

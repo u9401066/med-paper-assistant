@@ -1,12 +1,16 @@
 # Active Context
 
+## Phase A3c · 全文
+
+同一 PMID 換版保留引用鍵和舊資料。以鎖版 Asset-Aware v1.4.1 解析兩個合成 PDF，核對第 1 頁至第 2 頁的定位移動，拒收跨版 manifest、segmentation 及 blocks。另經 compact stdio 重讀與重審。舊單檔雜湊分析須重審。
+
 ## Local development
 
 Use the staged-only policy in AGENTS.md and .githooks. Keep research-specific checks, separate topic branches and record the exact scope of local checks.
 
 ## Phase A3b · 文獻交接
 
-雙路徑已用鎖版提供者與合成資料重播。下一步以同一 PMID 的兩個 PDF 版本驗證 Asset-Aware 定位與分析失效。線上查詢、Zotero 真實館藏及其自行抓取 PubMed 的路徑未驗。
+雙路徑已用鎖版提供者與合成資料重播。後續全文換版見 A3c。線上查詢、Zotero 真實館藏及其自行抓取 PubMed 的路徑未驗。
 
 ## Phase A · 依賴與資料模型
 

@@ -56,7 +56,9 @@ def import_local_papers(paths: str, metadata_json: str = "", project: Optional[s
 
     Args:
         paths: One path or multiple newline/comma-separated paths
-        metadata_json: Optional JSON object or JSON list with extracted metadata
+        metadata_json: JSON object or list with extracted metadata. To replace a fulltext,
+            include replace_reference_id and expected_source_revision_sha256 from
+            get_reference_for_analysis plus fresh Asset-Aware extraction fields.
         project: Project slug (default: current)
     """
     ref_manager = REFERENCE.get().ref_manager

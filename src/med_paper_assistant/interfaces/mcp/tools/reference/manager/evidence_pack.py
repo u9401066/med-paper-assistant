@@ -7,6 +7,10 @@ from pathlib import Path
 from typing import Any, Optional
 
 from med_paper_assistant.infrastructure.persistence import ReferenceManager
+from med_paper_assistant.infrastructure.persistence.pipeline_gate_validator import (
+    PipelineGateValidator,
+    derive_reference_source_revision,
+)
 
 from ..._shared import log_tool_call, log_tool_result
 from ._deps import REFERENCE, project_context_error
@@ -49,6 +53,16 @@ def _build_entry(ref_manager: ReferenceManager, pmid: str) -> dict[str, Any]:
     ref_dir = Path(str(detail.get("ref_dir") or ""))
     analysis = _load_analysis_json(ref_dir) if ref_dir.parts else {}
 
+    if meta.get("fulltext_receipt_sha256"):
+        valid, _, revision, kind = derive_reference_source_revision(ref_dir, meta)
+        if (
+            not valid
+            or not PipelineGateValidator._validate_reference_analysis(
+                ref_dir, meta, source_revision_sha256=revision, source_kind=kind
+            )[0]
+        ):
+            analysis = {}
+            meta = dict(meta, analysis_completed=False, usage_sections=[], agent_notes="")
     authors = meta.get("authors") or []
     usage_sections = analysis.get("usage_sections") or meta.get("usage_sections") or []
     if isinstance(usage_sections, str):

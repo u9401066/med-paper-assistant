@@ -45,6 +45,8 @@
 
 ### Phase 2.1 — 全文與原始素材解析
 
+同時持有本機來源及 Asset-Aware 收據時，分析版本為 canonical JSON `{"extraction":<解析版本>,"file":<原檔 SHA-256>}` 的 SHA-256。以 UTF-8 編碼，鍵排序且不加空白。缺件、竄改或未列入收據的定位檔均無效。原有只綁 PDF 的分析留存，須重審後才可通過。換版後以讀取時得到的版本重送分析，核對所有受影響的引用與圖表。
+
 - **Code hard gate**：文獻數仍達 Phase 2 下限；`fulltext-ingestion-status.md` 非空；每筆 reference 都有可驗證的全文 receipt 或明確 fallback；每筆都有綁定目前 source revision 的完整分析；primary user material 不得仍為 `pending_asset_aware`。
 - **Advisory**：沒有任何全文、過半文獻只有 metadata，或非主要素材尚未解析時提出警告。
 - **修正路徑**：取得可用全文或記錄不可取得原因；重做過期分析；主要 DOCX/XLSX/PDF 等先交給 asset-aware，再寫回 ingestion receipt。

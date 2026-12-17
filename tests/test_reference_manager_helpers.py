@@ -395,7 +395,7 @@ def test_refresh_foam_graph_materializes_asset_aware_source_fragments(tmp_path) 
     manager = ReferenceManager(base_dir=str(refs_dir))
 
     source_file = tmp_path / "layout-source.pdf"
-    source_file.write_bytes(b"layout-source")
+    source_file.write_bytes(b"synthetic layout-source PDF fixture")
 
     manager.import_local_file(
         str(source_file),

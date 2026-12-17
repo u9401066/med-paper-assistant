@@ -59,12 +59,20 @@ class FoamAssetSourceMixin:
         return []
 
     def _load_reference_asset_contexts(self) -> List[Dict[str, Any]]:
+        from ..pipeline_gate_validator import derive_reference_source_revision
+
         contexts: List[Dict[str, Any]] = []
         for reference_id in self.list_references():
             metadata = self.get_metadata(reference_id)
             if not metadata:
                 continue
 
+            if metadata.get("fulltext_receipt_sha256"):
+                valid, _, _, _ = derive_reference_source_revision(
+                    self._reference_dir(reference_id), metadata
+                )
+                if not valid:
+                    continue
             artifact_dir = self._asset_aware_artifact_dir(reference_id)
             manifest = self._read_json_file(str(artifact_dir / "manifest.json"), {})
             blocks = self._read_json_file(str(artifact_dir / "blocks.json"), [])

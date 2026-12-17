@@ -22,6 +22,9 @@ class ArtifactMixin:
 
     def _persist_extracted_artifacts(self, ref_dir: str | Path, payload: Dict[str, Any]) -> None:
         """Persist extraction outputs and mint a hash-bound Asset-Aware receipt."""
+        # Metadata edits must never regenerate, repair or re-sign a frozen extraction.
+        if payload.get("fulltext_receipt_sha256"):
+            return
         artifact_dir = self._write_extraction_outputs(ref_dir, payload)
 
         if not payload.get("fulltext_ingested") or not os.path.isdir(artifact_dir):
@@ -199,7 +202,7 @@ class ArtifactMixin:
         source_ref_id = os.path.basename(source_ref_dir)
         conflicts: List[str] = []
 
-        for relative_dir in ("source", os.path.join("artifacts", "asset-aware")):
+        for relative_dir in ("source", ".revisions", os.path.join("artifacts", "asset-aware")):
             source_dir = os.path.join(source_ref_dir, relative_dir)
             target_dir = os.path.join(target_ref_dir, relative_dir)
             if os.path.isdir(source_dir):

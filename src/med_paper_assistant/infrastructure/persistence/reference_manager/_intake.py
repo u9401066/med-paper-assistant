@@ -2,7 +2,14 @@
 
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import TYPE_CHECKING, Any, Dict, Optional, cast
+
+from med_paper_assistant.domain.services.extraction_identity import validate_extraction_identity
+
+from ._replacement import replace_extraction
+
+if TYPE_CHECKING:
+    from ._manager import ReferenceManager
 
 
 class LocalIntakeMixin:
@@ -76,20 +83,31 @@ class LocalIntakeMixin:
             return f"Error: Local file not found: {file_path}"
 
         content_hash = self.compute_content_hash(file_path)
+        source_metadata = dict(metadata or {})
+        try:
+            validate_extraction_identity(source_metadata, content_hash)
+        except ValueError as exc:
+            return f"Error: {exc}"
+        if "replace_reference_id" in source_metadata:
+            return replace_extraction(
+                cast("ReferenceManager", self), Path(file_path), content_hash, source_metadata
+            )
         duplicate = self._already_imported_message(content_hash, "Local")
         if duplicate:
             return duplicate
 
-        source_metadata = dict(metadata or {})
-        source_metadata.setdefault("imported_from", os.path.abspath(file_path))
-        source_metadata.setdefault("content_hash", content_hash)
+        source_metadata["content_hash"] = content_hash
+        source_metadata.pop("fulltext_receipt_sha256", None)
+        source_metadata.pop("previous_source_revision_sha256", None)
         source_metadata.setdefault("saved_at", __import__("datetime").datetime.now().isoformat())
 
         payload = self._build_local_import_payload(file_path, source_metadata, content_hash)
 
         self._ensure_workspace_scaffolding()
         ref_dir = self._reference_dir(payload["unique_id"])
-        os.makedirs(ref_dir, exist_ok=True)
+        if ref_dir.exists():
+            return "Error: Reference already exists. Supply replace_reference_id and expected_source_revision_sha256."
+        os.makedirs(ref_dir, exist_ok=False)
         payload["imported_from"] = self._copy_source_artifact(file_path, ref_dir)
         self._persist_reference_payload(payload, log_event="local_import")
 

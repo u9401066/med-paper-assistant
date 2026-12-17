@@ -8,6 +8,8 @@
 
 ### Phase 2.1: FULLTEXT INGESTION & ASSET EXTRACTION
 
+全文換版依 reference-management 的「全文換版與重審」執行。原始 PDF 或解析版本變更時，暫停使用舊結論與頁面定位。對照草稿行號重審，再以讀取時取得的新版 `expected_source_revision_sha256` 儲存分析。
+
 **Skill**: `literature-review`
 **外部 MCP**: `asset-aware-mcp`, `pubmed-search`
 **輸入**: Phase 2 儲存的文獻（須達 paper-type-specific 最低數量）

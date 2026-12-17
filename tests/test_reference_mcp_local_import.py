@@ -185,7 +185,16 @@ async def test_local_import_and_analysis_round_trip_updates_note_and_metadata(
     assert (
         updated_metadata["analysis_source_revision_sha256"]
         == saved_analysis["source_revision_sha256"]
-        == updated_metadata["content_hash"]
+        == hashlib.sha256(
+            json.dumps(
+                {
+                    "file": updated_metadata["content_hash"],
+                    "extraction": json.loads(receipt_path.read_text())["source_revision_sha256"],
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
     )
     assert initial_metadata["citation_key"] in updated_metadata["legacy_aliases"]
     assert ref_id in updated_metadata["legacy_aliases"]

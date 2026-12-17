@@ -24,6 +24,12 @@ description: Save, inspect, format, and verify scholarly references while preser
 
 若提示身分衝突、撤稿、更正、不同收藏版本或需要重寫手動編修的筆記，停止自動合併。向作者列出來源、版本與差異，保留現有檔案。不要以刪除重建、改寫人類筆記或省略識別碼來繞過。
 
+## 全文換版與重審
+
+1. 用 `reference_action(action="analysis_get", pmid=...)` 讀取 Source revision。先確認同篇文獻及研究者同意換版。
+2. 用 `reference_action(action="import_local", paths=..., metadata_json=...)`。JSON 包含 `replace_reference_id`、`expected_source_revision_sha256`、新 `asset_aware_doc_id`、`fulltext_sections` 和 `extracted_markdown`。如有 manifest、blocks、segmentation，原樣傳入對應的 asset_aware 欄位。不要重用舊定位或重寫手動修改的筆記。
+3. 新版本生效後，根據回傳的草稿行號重查引用及圖表。再次作 analysis_get，逐項審查新版。使用 `reference_action(action="analysis_save", expected_source_revision_sha256=..., ...)` 提交新版分析。遇到衝突請重讀，不可只替換雜湊重送舊分析。
+
 ## MCP Tools
 
 | 工具                      | 用途                        | 關鍵參數                                   |

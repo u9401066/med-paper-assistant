@@ -70,6 +70,7 @@ def _analysis_and_pack_specs(
                 "limitations": params["limitations"],
                 "usage_sections": usage_sections,
                 "relevance_score": params["relevance_score"],
+                "expected_source_revision_sha256": params["expected_source_revision_sha256"],
                 "project": project,
             },
         ),
@@ -91,6 +92,14 @@ def _build_reference_specs(params: dict[str, Any]) -> dict[str, tuple[str, dict[
     project = params["project"]
     return {
         "save_agent": ("save_reference", {"article": params["article"], "project": project}),
+        "import_local": (
+            "import_local_papers",
+            {
+                "paths": params["paths"],
+                "metadata_json": params["metadata_json"],
+                "project": project,
+            },
+        ),
         "list_saved": ("list_saved_references", {"project": project}),
         "search": ("search_local_references", {"query": params["query"]}),
         "details": ("get_reference_details", {"pmid": params["pmid"]}),
@@ -185,11 +194,14 @@ def register_reference_facade_tools(
         limitations: str = "",
         usage_sections: str | list[str] = "",
         relevance_score: int = 0,
+        expected_source_revision_sha256: str = "",
+        paths: str = "",
+        metadata_json: str = "",
         project: Optional[str] = None,
     ) -> str:
         """Run reference fallback, retrieval, formatting, analysis, and evidence-pack actions.
 
-        Actions: evidence_pack, save_agent, list, list_saved, search, details, fulltext,
+        Actions: import_local (paths, metadata_json), evidence_pack, save_agent, list, list_saved, search, details, fulltext,
         save_pdf, format, rebuild_aliases, delete, analysis_get, analysis_save.
         Use direct ``save_reference_mcp`` for verified PubMed saves.
         """

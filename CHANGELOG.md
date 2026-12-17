@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Bind reference analysis to the local file and Asset-Aware extraction. Explicit replacements archive previous sources, invalidate locators and require a fresh revision for analysis.
+
 - Added PubMed and Zotero reference reconciliation, publication notice checks, preservation of author notes and a replayable smoke test for both import orders. Explicit DOI resolution now checks the copied full-text path.
 
 - Added portable exchange conformance cases and checks for submodule URLs, gitlinks, entry points and archive pins. Phase 5 can use authorized host image generation for illustrations while preserving review requirements.

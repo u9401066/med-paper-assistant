@@ -56,8 +56,7 @@ def _append_fulltext_sections(
         lines.append("## Fulltext (asset-aware parsed)")
         lines.append(content[:10000])
         lines.append("")
-        fulltext_available = True
-
+        return True
     # Legacy fallback: older parsed section layout
     analysis_sections_dir = ref_dir / "sections"
     if analysis_sections_dir.is_dir():
@@ -119,6 +118,15 @@ def get_reference_for_analysis(pmid: str, project: Optional[str] = None) -> str:
     ref_dir = Path(detail.get("ref_dir", ""))
 
     lines = _analysis_header(pmid, meta)
+    valid, reason, revision, kind = derive_reference_source_revision(ref_dir, meta)
+    if meta.get("fulltext_receipt_sha256") and not valid:
+        return f"❌ Reference source evidence is incomplete: {reason}"
+    if valid:
+        lines.append(f"Source revision ({kind}): {revision}")
+    if meta.get("previous_source_revision_sha256"):
+        lines.append(
+            "Recheck page, paragraph, figure and table locators. Pass expected_source_revision_sha256 when saving."
+        )
     fulltext_available = _append_fulltext_sections(lines, ref_manager, pmid, ref_dir)
     _append_analysis_footer(lines, meta, fulltext_available)
 
@@ -262,13 +270,12 @@ def save_reference_analysis(
     usage_sections: str = "",
     relevance_score: int = 0,
     project: Optional[str] = None,
+    expected_source_revision_sha256: str = "",
 ) -> str:
     """
     💾 Save the analysis result for a reference (Phase 2.1).
 
-    After an agent reads and analyzes a reference (via get_reference_for_analysis),
-    save the structured analysis back. This creates an analysis.json file in the
-    reference directory and updates metadata.
+    Read the current revision via get_reference_for_analysis before saving.
 
     Args:
         pmid: PubMed ID of the reference
@@ -276,8 +283,8 @@ def save_reference_analysis(
         methodology: Study design, sample size, key methods (1-2 sentences)
         key_findings: Main results and conclusions (2-3 bullet points as text)
         limitations: Noted limitations or bias concerns
-        usage_sections: Comma-separated sections where this ref is useful
-                       (e.g., "Introduction,Discussion" or "Methods,Results")
+        usage_sections: Comma-separated sections, e.g. "Introduction,Discussion"
+        expected_source_revision_sha256: Revision read during review, required after replacement
         relevance_score: 1-5 relevance to current project (5=essential)
         project: Project slug (uses current if omitted)
     """
@@ -298,4 +305,9 @@ def save_reference_analysis(
     if isinstance(plan, str):
         return plan
 
+    replaced = ref_manager.get_metadata(pmid).get("previous_source_revision_sha256")
+    if (
+        replaced or expected_source_revision_sha256
+    ) and expected_source_revision_sha256 != plan.source_revision:
+        return "❌ Source changed. Read the new fulltext and supply its expected_source_revision_sha256."
     return _store_analysis(ref_manager, pmid, plan)

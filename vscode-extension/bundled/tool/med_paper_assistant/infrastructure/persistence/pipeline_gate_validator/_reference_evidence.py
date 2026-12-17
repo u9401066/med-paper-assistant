@@ -244,6 +244,8 @@ def _check_receipt_artifacts(receipt_path: Path, artifacts: list[Any]) -> None:
 
 
 def _verify_receipt(receipt_path: Path, metadata: dict[str, Any]) -> _Revision:
+    if receipt_path.is_symlink() or receipt_path.parent.is_symlink():
+        raise _EvidenceError("Asset-Aware receipt must be local")
     receipt_raw, receipt = _read_receipt(receipt_path)
     doc_id, normalized_sections, source_revision = _check_receipt_binding(
         receipt, receipt_raw, metadata
@@ -253,6 +255,10 @@ def _verify_receipt(receipt_path: Path, metadata: dict[str, Any]) -> _Revision:
     if not isinstance(artifacts, list) or not artifacts:
         raise _EvidenceError("Asset-Aware receipt has no artifact manifest")
     _check_receipt_artifacts(receipt_path, artifacts)
+    declared = {item["path"] for item in artifacts}
+    for name in ("sections.md", "manifest.json", "blocks.json", "segmentation.json"):
+        if name not in declared and (receipt_path.parent / name).exists():
+            raise _EvidenceError(f"Asset-Aware unbound artifact: {name}")
     computed_revision = _canonical_json_sha256(
         {
             "asset_aware_doc_id": doc_id,
@@ -333,9 +339,18 @@ def derive_reference_source_revision(
     if metadata.get("fulltext_ingested") is not True:
         return _metadata_only_revision(metadata)
     local_source = _verify_local_source(ref_dir, metadata)
-    if local_source is not None:
+    if local_source is not None and not local_source[0]:
         return local_source
     receipt = _verify_asset_aware_receipt(ref_dir, metadata)
     if receipt is not None:
-        return receipt
+        if not receipt[0] or not metadata.get("content_hash"):
+            return receipt
+        if not local_source:
+            return _fail("Asset-Aware local source is missing")
+        revision = _canonical_json_sha256({"file": local_source[2], "extraction": receipt[2]})
+        return True, receipt[1] + " and local source verified", revision, "asset-aware"
+    if metadata.get("fulltext_receipt_sha256"):
+        return _fail("Asset-Aware receipt is missing")
+    if local_source is not None:
+        return local_source
     return _verify_legacy_fulltext(ref_dir, metadata)

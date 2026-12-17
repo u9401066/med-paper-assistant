@@ -95,7 +95,9 @@ def register_reference_manager_tools(
     }
     if not register_public_verbs:
         handlers.update(
-            register_handlers(tool, REFERENCE.bind(deps, (get_reference_evidence_pack,)))
+            register_handlers(
+                tool, REFERENCE.bind(deps, (get_reference_evidence_pack, import_local_papers))
+            )
         )
     handlers.update(registered_wiki)
     return handlers

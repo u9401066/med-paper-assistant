@@ -55,7 +55,7 @@
 - **停止條件**。識別碼、標題、年份、結構化作者順序、撤稿或更正標記、收藏版本等有衝突時，保留既有檔案並交研究者核對。主筆記有人工編修時阻止需要重寫它的升級。缺少警示不代表已查清撤稿狀態。只有一筆 DOI 的本機檔案需在 full 工具面明確呼叫 `resolve_reference_identity(reference_id, pmid)` 後才移轉，保留原始檔與筆記。
 - **可重播範圍**。先跑 `pytest -q tests/test_reference_interop.py`。安裝本機 pubmed extra 後，執行 `pytest -q -m integration tests/test_reference_provider_smoke.py`。選配測試按鎖檔隔離安裝 Zotero Keeper，合成館藏套用真實 mapper 與 get_item，PubMed 的本機 HTTP 路由讀取同一份暖快取，再經 compact stdio 比對兩個空白工作區。雜湊包含快取時間，僅同一回應可比對。測試不查詢 NCBI、不連接真實 Zotero 館藏，也未驗證 Zotero 自行向 PubMed 抓取的路徑。
 
-### 下一步的相容性測試
+### 相容性測試
 
 - **全文換版**。同一篇文章保留文獻識別。更換 PDF 後重算來源版本，檢查舊頁碼、段落、圖表與全文分析收據，列出需重審的主張。
 - **報告與論文**。選定可分享的彙總結果，目的端重新核對原生專案、指定結果及收據摘要。只交換對應的定位與必要欄位。來源路徑、逐人資料、平台帳號及授權憑證不隨快照移動。重送相同來源與版本不重複寫入，同版異內容拒收，換版重開受影響的主張、圖與審查。
@@ -82,3 +82,10 @@
 | 繪圖 | Draw With You 建置與 15 項測試通過。Academic Figures 的 bootstrap 與 presentation 66 項選測通過。未實測外部付費生圖或跨宿主協作 |
 
 先修錯認結果、遺失來源和舊版批准等會誤導研究者的問題。再按任務驗選配缺席、失敗復原與宿主替代。每次只升一條依賴並重跑其消費端，退場前凍結可重播的舊檔案例。
+
+### Phase A3c · 全文換版
+
+- `tests/test_fulltext_replacement.py` 透過 compact MCP stdio 重播同一 PMID 的匯入、分析、換版及重審。使用 `reference_action` 的 `analysis_get`、`import_local`、`analysis_save` 和 `evidence_pack`。完整介面沿用 `import_local_papers`。輸入欄位與順序見[文獻技能](../../.claude/skills/reference-management/SKILL.md)。
+- 新版先在空目錄驗證，舊版移到該文獻的 `.revisions/`。舊分析不再供撰稿使用。系統列出能由 citation key 或別名找到的 Markdown 引用行號。作者仍須核對間接引用、外部文件與尚未插入引文的主張。發布的匯出檔與手動筆記不會自動改寫。
+- `tests/test_asset_aware_provider_smoke.py` 使用鎖版 v1.4.1 的 PyMuPDFExtractor、ManifestGenerator 和 SegmentationService。以兩份本機合成 PDF 及測試用 block、儲存介面重播頁碼變動，拒收混版 PDF 來源、Markdown 和 locator 雜湊。未實測遠端服務或 OCR。舊格式未附的雜湊無法回溯認證。
+- 重播提供者案例時，在鎖定的 Asset-Aware 子模組以 `uv sync --frozen --no-dev` 建立獨立環境。在 mdpaper 設定 `ASSET_AWARE_PYTHON` 指向該環境的 Python 絕對路徑，選測 `python -m pytest -q -m integration tests/test_asset_aware_provider_smoke.py`。

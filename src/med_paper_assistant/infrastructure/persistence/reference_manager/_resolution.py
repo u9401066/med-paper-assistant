@@ -214,6 +214,7 @@ class IdentityResolutionMixin:
             "imported_from",
             "asset_aware_doc_id",
             "fulltext_receipt_sha256",
+            "previous_source_revision_sha256",
             "fulltext_unavailable_reason",
             "agent_notes",
             "user_notes",

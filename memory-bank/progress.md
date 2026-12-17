@@ -1,5 +1,9 @@
 # Progress (Updated: 2026-12-17)
 
+## Phase A3c · 全文
+
+同一 PMID 換版保留引用鍵和舊資料。以鎖版 Asset-Aware v1.4.1 解析兩個合成 PDF，核對第 1 頁至第 2 頁的定位移動，拒收跨版 manifest、segmentation 及 blocks。另經 compact stdio 重讀與重審。舊單檔雜湊分析須重審。
+
 ## Local development
 
 Use the staged-only policy in AGENTS.md and .githooks. Keep research-specific checks, separate topic branches and record the exact scope of local checks.
