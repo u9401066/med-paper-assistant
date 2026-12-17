@@ -1,5 +1,17 @@
 # AGENTS.md - Multi-Agent 指引（Copilot / Claude Code / Codex / Antigravity）
 
+<!-- research-development:v1 -->
+## 開發與提交規則
+
+僅限開發本 repo，安裝插件到研究工作區時勿改宿主 Git 設定。依 [NSForge](https://github.com/u9401066/nsforge-mcp/blob/06562e359311a7289621801ca00989463f42621f/AGENTS.md)，本節優先於舊開發指令。
+
+- 先確認責任端、宿主能力與既有模型。早期直接替換舊 API，連同呼叫端、契約、拒收測例、文件及打包副本一起更新。保留凍結結果、來源、版本及人類審核紀錄。禁止提交個資、金鑰或私有研究資料。
+- 依 repo 獨立解析及安裝。升級比對穩定版及共用依賴鎖檔，不跳過解析或強制覆蓋不相容版本。
+- 每個 repo 個別建立功能分支，例如 `git switch -c feature/topic`。初次設定 `git config --local core.hooksPath .githooks`。以 `git add -- <paths>` 精確暫存並檢視 `git diff --cached`。
+- 只做本機 pre-commit。依暫存差異選受影響檔案或具名測例，涵蓋成功、拒收與恢復，限制輸出。用 `git hook run pre-commit` 或由 commit 觸發。禁全量測試、全庫檢查、benchmark、pre-push 測試及 GitHub Actions（含排程與手動觸發）。失敗修正後重選，不略過 hook。
+- 一個邏輯變更一個 Conventional Commit，例 `git commit -m "fix(scope): describe change" -m "[skip ci]"`。有推送授權才執行 `git push -u origin HEAD`，核對遠端分支 SHA 與 HEAD，不強推、不直推主線。PR、合併、發版分開授權。逐 repo 回報分支、SHA、選測範圍、失敗與未驗範圍。
+<!-- /research-development -->
+
 > 操作前必查 `.copilot-mode.json` 確認當前模式。本檔須維持 **≤ 24,000 bytes** 以確保 Antigravity 不截斷規則。
 
 ---
@@ -187,11 +199,9 @@ uv 優先。`pyproject.toml` + `uv.lock`。禁止全域安裝。詳見 `.github/
 - **Plugin 探索**：`.agents/plugins.json` 指向 `plugins/`，自動載入 `plugins/med-paper-assistant/`（含 `mcp_config.json`、`rules/AGENTS.md`、25 skills、9 Antigravity `agents/*.md`）；`.agents/skills.json` 補齊開發期其餘 `.claude/skills/`（排除已打包之研究 skills，無重複）。
 - **Lifecycle Hooks**：`.agents/hooks.json` 透過 `scripts/hooks/antigravity_dispatch.py` 橋接 `copilot_hook_guard` 與 `mdpaper_hooks`（fail-open、純 stdlib）。
 
-### 測試與 CI 分層紀律
+### 測試範圍
 
-- **開發期**：只執行與本次變更直接相關的 **targeted tests**；**除非跨層核心重構、pre-push 或發布前驗證，否則不跑全量 test suite**。
-- **Pre-commit / Pre-push**（`.pre-commit-config.yaml`）：承擔完整本機品質把關（格式化、lint、mypy、vulture、drift、ratchet、consistency、smoke／edge pytest、full greedy smoke、VSX validate）。
-- **CI（`.github/workflows/ci.yml`）**：一般 push / PR **僅跑最關鍵檢查**（`ruff check`、`bandit`、plugin/tool-surface authority、實際產品 smoke 與失敗／復原 edge 測試、MCP boot、compact smoke、VSX compile/test、docs structure）；每週與發版驗證平台及安裝。只有跨層改動需要擴大回歸時，手動勾選 `full_regression` 或執行本機 manual hook。
+依上方開發與提交規則，選對應的 smoke 或失敗恢復案例。
 
 ---
 

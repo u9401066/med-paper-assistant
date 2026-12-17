@@ -1,5 +1,9 @@
 # Progress (Updated: 2026-12-17)
 
+## Local development
+
+Use the staged-only policy in AGENTS.md and .githooks. Keep research-specific checks, separate topic branches and record the exact scope of local checks.
+
 ## Phase A3b · 來源與身分
 
 已用 compact stdio、PubMed 本機 HTTP 快取和隔離安裝的 Zotero Keeper get_item 重播兩種匯入順序。同一份快取的原始回應摘要一致。衝突、人工編修與撤稿警示列入回歸。實跑方式見[相依與資料模型](../docs/design/dependencies-and-models.md)。

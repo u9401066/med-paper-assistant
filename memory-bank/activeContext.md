@@ -1,5 +1,9 @@
 # Active Context
 
+## Local development
+
+Use the staged-only policy in AGENTS.md and .githooks. Keep research-specific checks, separate topic branches and record the exact scope of local checks.
+
 ## Phase A3b · 文獻交接
 
 雙路徑已用鎖版提供者與合成資料重播。下一步以同一 PMID 的兩個 PDF 版本驗證 Asset-Aware 定位與分析失效。線上查詢、Zotero 真實館藏及其自行抓取 PubMed 的路徑未驗。

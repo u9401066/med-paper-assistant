@@ -113,7 +113,7 @@ Pipeline 定義「何時」、Skill 定義「如何」、Hook 定義「品質」
 
 ## 開發測試與 CI 原則
 
-開發期用能辨識退化的 smoke／edge。提交與推送依 `.pre-commit-config.yaml` 驗證。tag 由 GitHub 驗證平台與安裝，跨層退化需要全量 Python 回歸時使用 `full_regression` 手動入口。
+依根目錄 AGENTS.md「開發與提交規則」設定 `git config --local core.hooksPath .githooks`。先暫存，選測後執行 `git hook run pre-commit`。
 
 ## 回應風格
 

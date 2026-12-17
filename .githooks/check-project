@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if ! git diff --cached --quiet -- 'projects/*/drafts/*'; then
+  "$1" scripts/hooks/paper_precommit.py
+fi

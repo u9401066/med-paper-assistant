@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Shared source: med-paper-assistant/.githooks/pre-commit. No sibling checkout needed.
+set -euo pipefail
+case "$(git branch --show-current)" in
+  main|master) echo 'Create a topic branch before committing.' >&2; exit 1 ;;
+esac
+git diff --cached --check
+if git diff --cached --no-ext-diff --no-textconv -U0 |
+    grep -E '^\+.*-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY-----' >/dev/null; then
+  echo 'Remove the private key from the index.' >&2
+  exit 1
+fi
+
+# Inspect the index, including partially staged files. Never rewrite the working tree.
+python_cmd=python3
+if [[ -x .venv/bin/python ]]; then python_cmd=.venv/bin/python
+elif [[ -x .venv/Scripts/python.exe ]]; then python_cmd=.venv/Scripts/python.exe
+elif ! command -v python3 >/dev/null; then python_cmd=python
+fi
+while IFS= read -r -d '' file; do
+  case "$file" in
+    *.py) git show ":$file" | "$python_cmd" -c 'import sys; compile(sys.stdin.buffer.read(), sys.argv[1], "exec")' "$file" ;;
+    *.json) git show ":$file" | if command -v node >/dev/null; then
+        node -e 'JSON.parse(require("fs").readFileSync(0,"utf8"))'
+      else
+        "$python_cmd" -c 'import json, sys; json.load(sys.stdin)'
+      fi ;;
+    *.mjs) git show ":$file" | node --input-type=module --check ;;
+    *.cjs) git show ":$file" | node --input-type=commonjs --check ;;
+    .githooks/*|*.sh) git show ":$file" | bash -n ;;
+  esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+if [[ -f .githooks/check-project ]]; then bash .githooks/check-project "$python_cmd"; fi

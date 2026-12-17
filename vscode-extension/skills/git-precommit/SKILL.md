@@ -102,6 +102,8 @@ P8 與 Copilot Hook B5 互補：B5 寫作時即時修正，P8 提交時最終確
 
 ## Git 操作
 
+依根目錄 AGENTS.md「開發與提交規則」設定 `git config --local core.hooksPath .githooks`。先暫存，選測後執行 `git hook run pre-commit`。 每個 repo 分支獨立提交，加上 `[skip ci]`。推送須有授權，推送後核對 SHA，不跑 pre-push 或 Actions。
+
 Commit Message 格式：`type(scope): description`
 
 - Types: feat, fix, docs, refactor, style, test, chore

@@ -94,7 +94,7 @@ flowchart TD
 
 ## 四、各 repo 共用開發準則
 
-參考 [NSForge 開發規則](https://github.com/u9401066/nsforge-mcp/blob/06562e359311a7289621801ca00989463f42621f/AGENTS.md)及[責任分工](https://github.com/u9401066/nsforge-mcp/blob/06562e359311a7289621801ca00989463f42621f/docs/responsibilities.md)。NSForge 是設計參照，無執行期依賴。以下為共同變更檢核表，各 repo 保留自己的 hooks、CI、鎖檔與發布政策。
+參考 [NSForge 開發規則](https://github.com/u9401066/nsforge-mcp/blob/06562e359311a7289621801ca00989463f42621f/AGENTS.md)及[責任分工](https://github.com/u9401066/nsforge-mcp/blob/06562e359311a7289621801ca00989463f42621f/docs/responsibilities.md)。NSForge 是設計參照，無執行期依賴。以下為共同變更檢核表，各 repo 獨立鎖版與發布。開發提交遵循根目錄 AGENTS.md，僅執行暫存選測。共用段落（標記 `research-development:v1`）與 `.githooks/pre-commit` 以 mdpaper 為來源，修改時比對各 repo 副本。專屬守門留在各自的 `.githooks/check-project`。
 
 新增工具或欄位前，先依[相依與資料模型規範](dependencies-and-models.md)定位責任端，檢查宿主能否在授權範圍內交付同等產物。更動 v1 需同時跑[結構及語義測例](https://github.com/u9401066/med-paper-assistant/blob/master/schemas/research/conformance-v1.json)。
 

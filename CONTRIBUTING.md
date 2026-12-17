@@ -62,11 +62,10 @@ uv sync --all-groups --all-extras
 source .venv/bin/activate  # Linux/Mac
 # .venv\Scripts\activate   # Windows
 
-# Install the local gates (commit tier ≈15 s, pre-push tier ≈3 min)
-uv run pre-commit install
+git config --local core.hooksPath .githooks
 ```
 
-Pre-commit checks formatting, types, drift and consistency. Push/PR CI exercises product smoke, failure edges, security, MCP boot and relevant installers. Platform jobs replay the cases in `tests/platform-smoke.txt`. Request full regression explicitly when a cross-cutting change warrants it. [CI tiers](docs/wiki/development-and-release.md#ci-tiers).
+Follow the staged-only policy in [AGENTS.md](AGENTS.md). Use a feature branch, one logical change per commit and `[skip ci]` for pushes.
 
 #### 3. Create a Branch
 
@@ -128,31 +127,7 @@ def save_reference(pmid: str, download_pdf: bool = True) -> str:
 
 ### Testing
 
-During normal development, run **targeted tests for the area you changed** first. Use the manual full regression for cross-cutting changes that need wider coverage.
-
-```bash
-# Development loop: targeted tests for the changed module
-uv run pytest tests/test_project_manager.py -q
-
-# Product smoke and failure edges (matches push/PR CI)
-uv run pytest tests/ -x -q -m "(smoke or edge) and not integration and not slow"
-
-# Full fast suite (explicit escalation for a cross-cutting change)
-uv run pytest tests/ -x -q -m "not integration and not slow"
-
-# Run the repository pre-commit gate (commit tier: format, lint, mypy, vulture, drift, ratchet)
-uv run pre-commit run --all-files
-
-# Run the pre-push tier (bandit, authority, smoke/edge tests, MCP boot, greedy smokes, VSX validate)
-uv run pre-commit run --all-files --hook-stage pre-push
-```
-
-Please ensure:
-
-- All existing tests pass
-- New features have corresponding tests
-- Test files are named `test_*.py`
-- External mirrored code under `integrations/` and `vscode-extension/bundled/` stays source-synced; do not reformat those mirrors directly in root hooks.
+Stage the intended files. Run only affected cases, e.g. `uv run pytest tests/test_reference_interop.py::test_edited_markdown_survives_verification_attempt -q` for edited references. Run `git hook run pre-commit` and report the scope.
 
 ### Submitting Changes
 
@@ -268,11 +243,10 @@ uv sync --all-groups --all-extras
 source .venv/bin/activate  # Linux/Mac
 # .venv\Scripts\activate   # Windows
 
-# 安裝本地 gate（commit 層約 15 秒，pre-push 層約 3 分鐘）
-uv run pre-commit install
+git config --local core.hooksPath .githooks
 ```
 
-pre-commit 負責格式、型別、鏡像及一致性。push／PR 驗證 smoke、失敗邊界、安全、MCP 啟動和適用的安裝路徑。三平台共用 `tests/platform-smoke.txt`。跨層變更需要完整 Python 回歸時，可透過手動入口啟用。[CI 分層](docs/wiki/development-and-release.md#ci-tiers)
+依根目錄 AGENTS.md「開發與提交規則」設定 `git config --local core.hooksPath .githooks`。先暫存，選測後執行 `git hook run pre-commit`。
 
 #### 3. 建立分支
 
@@ -334,31 +308,7 @@ def save_reference(pmid: str, download_pdf: bool = True) -> str:
 
 ### 測試
 
-日常開發依本次變更選擇 smoke／edge。跨層變更需要更廣覆蓋時再手動執行全量回歸。
-
-```bash
-# 開發迴圈：僅跑修改模組對應測試
-uv run pytest tests/test_project_manager.py -q
-
-# 產品 smoke 與失敗邊界（與 push/PR CI 對齊）
-uv run pytest tests/ -x -q -m "(smoke or edge) and not integration and not slow"
-
-# 全量快速測試（跨層變動必要時明確啟用）
-uv run pytest tests/ -x -q -m "not integration and not slow"
-
-# 執行 repository pre-commit gate（commit 層：格式、lint、mypy、vulture、drift、ratchet）
-uv run pre-commit run --all-files
-
-# 執行 pre-push 層（bandit、authority、smoke／edge pytest、MCP boot、greedy smoke、VSX validate）
-uv run pre-commit run --all-files --hook-stage pre-push
-```
-
-請確保：
-
-- 所有現有測試通過
-- 新功能有對應的測試
-- 測試檔案命名為 `test_*.py`
-- `integrations/` 與 `vscode-extension/bundled/` 的外部鏡像程式碼維持來源同步；不要用 root hooks 直接重排這些 mirror。
+依根目錄 AGENTS.md「開發與提交規則」設定 `git config --local core.hooksPath .githooks`。先暫存，選測後執行 `git hook run pre-commit`。 報告具名測例與未測範圍。
 
 ### 提交變更
 
