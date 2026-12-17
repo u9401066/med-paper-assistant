@@ -14,7 +14,7 @@ tools:
 
 ## 設計理念
 
-- 使用**低成本快速模型**（Haiku / Gemini Flash），因為全文分析是 token-intensive 任務
+- 依宿主授權使用可用模型，回報實際執行方式
 - 支援主 Agent **批量派發**多篇文獻同時分析
 - 輸出結構化 YAML，便於主 Agent 整合
 
@@ -22,8 +22,8 @@ tools:
 
 - ✅ 可使用 pubmed-search MCP: `get_fulltext`, `fetch_article_details`, `get_text_mined_terms`
 - ✅ 可使用 asset-aware MCP: `get_docx_content`, `get_section_content`, `list_section_tree`
-- ✅ 可使用 mdpaper MCP: `save_reference_mcp`, `reference_action(action="search"|"analysis_get"|"analysis_save"|"evidence_pack")`
-- ❌ 不可修改草稿
+- ✅ 可使用 mdpaper MCP: `reference_action(action="search"|"analysis_get"|"evidence_pack")`
+- ❌ 只向主 Agent 回傳 PMID、來源版本與分析，交由主 Agent 儲存。不可修改草稿
 - ❌ 不可修改系統檔案
 
 ## 核心 MCP 工具
@@ -46,7 +46,6 @@ tools:
 
 | 工具                                           | 用途           |
 | ---------------------------------------------- | -------------- |
-| `save_reference_mcp(pmid)`                     | 儲存文獻到專案 |
 | `reference_action(action="search", query=...)` | 搜尋已儲存文獻 |
 
 ## 工作流

@@ -170,26 +170,7 @@ class PrerequisitesMixin(ExportIntegrityMixin):
         )
 
     def _prereq_final_delivery(self) -> list[GateCheck]:
-        export_dir = self._project_dir / "exports"
-        docx_candidates = list(export_dir.glob("*.docx")) if export_dir.is_dir() else []
-        pdf_candidates = list(export_dir.glob("*.pdf")) if export_dir.is_dir() else []
-        has_docx = bool(docx_candidates)
-        has_pdf = bool(pdf_candidates)
-        checks = [
-            GateCheck(
-                name="prereq:exports",
-                description="Export files from Phase 9 (docx + pdf)",
-                passed=has_docx and has_pdf,
-                details="docx+pdf exist"
-                if (has_docx and has_pdf)
-                else f"MISSING — {'no docx' if not has_docx else ''}"
-                f"{'no pdf' if not has_pdf else ''} — complete Phase 9 first",
-                severity="CRITICAL",
-            ),
-            self._build_export_integrity_check("docx", docx_candidates),
-            self._build_export_integrity_check("pdf", pdf_candidates),
-        ]
-
+        checks = self._delivery_checks(final=True)
         phase10_result = self._validate_phase_10()
         phase10_failures = phase10_result.critical_failures
         checks.append(

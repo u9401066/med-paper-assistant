@@ -12,6 +12,11 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from med_paper_assistant.domain.entities.reference import has_verified_pubmed_provenance
+from med_paper_assistant.domain.services.reference_identity import (
+    doi_key,
+    notices,
+    publication_types,
+)
 
 from ._constants import _MIN_REFERENCE_ARTIFACT_BYTES, _SHA256_PATTERN
 
@@ -40,9 +45,7 @@ def _reference_identity(metadata: dict[str, Any]) -> str:
     if pmid.isdigit():
         return f"pmid:{pmid}"
 
-    doi = str(metadata.get("doi") or metadata.get("DOI") or "").strip().lower()
-    doi = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", doi)
-    doi = re.sub(r"^doi:\s*", "", doi)
+    doi = doi_key(str(metadata.get("doi") or metadata.get("DOI") or ""))
     if doi.startswith("10.") and "/" in doi:
         return f"doi:{doi}"
 
@@ -55,6 +58,20 @@ def _reference_identity(metadata: dict[str, Any]) -> str:
     imported_from = str(metadata.get("imported_from") or "").strip()
     if unique_id and imported_from and _SHA256_PATTERN.fullmatch(content_hash):
         return f"local:{content_hash}"
+    return ""
+
+
+def _pubmed_identity_mismatch(metadata: dict[str, Any], raw: dict[str, Any]) -> str:
+    """Reject changes to the citation fields exported from the verified record."""
+    expected_doi = doi_key(str(raw.get("doi") or raw.get("DOI") or ""))
+    if doi_key(str(metadata.get("doi") or "")) != expected_doi:
+        return "DOI"
+    for field in ("authors_full", "authors"):
+        if (raw.get(field) or []) != (metadata.get(field) or []):
+            return field
+    types = publication_types(raw.get("publication_types") or raw.get("publication_type"))
+    if notices({"publication_types": types}) != notices(metadata):
+        return "publication notice"
     return ""
 
 
@@ -82,6 +99,9 @@ def _validate_pubmed_transport_payload(metadata: dict[str, Any]) -> tuple[bool, 
         != str(metadata.get("title") or "").strip()
     ):
         return False, "PubMed transport payload title does not match metadata"
+    mismatch = _pubmed_identity_mismatch(metadata, transport_payload)
+    if mismatch:
+        return False, f"PubMed transport payload {mismatch} does not match metadata"
     source_url = str(metadata.get("source_url") or "")
     configured_endpoint = os.environ.get("PUBMED_MCP_API_URL", "http://127.0.0.1:8765").rstrip("/")
     try:

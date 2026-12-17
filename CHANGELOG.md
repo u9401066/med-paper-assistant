@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added PubMed and Zotero reference reconciliation, publication notice checks, preservation of author notes and a replayable smoke test for both import orders. Explicit DOI resolution now checks the copied full-text path.
+
+- Added portable exchange conformance cases and checks for submodule URLs, gitlinks, entry points and archive pins. Phase 5 can use authorized host image generation for illustrations while preserving review requirements.
+
+- Documented independent manuscript and research-report workflows. Added a versioned offline exchange validator, synthetic examples and portable review instructions.
+- Phase 5 checks selected Results statistics against linked excerpts or statistical records. Phases 9 and 11 recheck paired manuscript exports. Legacy pairs without receipts are flagged. When pypdf is installed, PDF checks use parsed catalog and page dictionaries to support compressed XeLaTeX output.
+
 ## [1.5.0] - 2026-12-03
 
 ### Scientific manuscript writing

@@ -12,16 +12,16 @@
     "function": 50
   },
   "summary": {
-    "filesScanned": 482,
+    "filesScanned": 486,
     "definitionsScanned": {
-      "class": 337,
-      "function": 2550
+      "class": 345,
+      "function": 2575
     },
     "violations": {
       "file": 5,
       "class": 5,
-      "function": 89,
-      "total": 99
+      "function": 88,
+      "total": 98
     },
     "maximum": {
       "file": {
@@ -83,12 +83,6 @@
       "path": "src/med_paper_assistant/domain/services/pre_analysis_checklist.py",
       "qualifiedSymbol": "PreAnalysisChecker.check_concept",
       "allowedLines": 60
-    },
-    {
-      "kind": "function",
-      "path": "src/med_paper_assistant/domain/services/reference_converter.py",
-      "qualifiedSymbol": "ReferenceConverter._from_zotero",
-      "allowedLines": 56
     },
     {
       "kind": "function",

@@ -3,6 +3,7 @@
 import os
 from typing import Any, Dict, Optional
 
+from med_paper_assistant.domain.services.reference_identity import doi_key
 from med_paper_assistant.shared.path_guard import (
     PathGuardError,
 )
@@ -82,7 +83,7 @@ class IdentityMixin:
 
         if payload.get("doi"):
             by_doi = self._read_json_file(self._doi_registry_path(), {})
-            by_doi[str(payload["doi"]).lower()] = payload["unique_id"]
+            by_doi[doi_key(payload["doi"])] = payload["unique_id"]
             self._write_json_file(self._doi_registry_path(), by_doi)
 
     def _remove_identity_registry_entries(
@@ -94,7 +95,7 @@ class IdentityMixin:
             (self._pmid_registry_path(), [str(payload.get("pmid"))] if payload.get("pmid") else []),
             (
                 self._doi_registry_path(),
-                [str(payload.get("doi")).lower()] if payload.get("doi") else [],
+                [doi_key(payload.get("doi"))] if payload.get("doi") else [],
             ),
         ]
 

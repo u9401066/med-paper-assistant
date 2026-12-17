@@ -9,6 +9,7 @@ from med_paper_assistant.shared.export_integrity import (
     inspect_pdf_smoke,
 )
 
+from ..export_pair import export_pair
 from ._base import GateBase
 from ._types import GateCheck
 
@@ -54,32 +55,52 @@ class ExportIntegrityMixin(GateBase):
         ]
         return False, "; ".join(failed[:5]) or "PDF smoke failed"
 
-    def _build_export_integrity_check(self, ext: str, candidates: list[Path]) -> GateCheck:
-        """Build an export integrity check for one deliverable type."""
-        if not candidates:
-            return GateCheck(
-                name=f"export:{ext}:integrity",
-                description=f"Exported {ext.upper()} file integrity",
-                passed=False,
-                details="MISSING",
+    def _delivery_checks(self, *, final: bool = False) -> list[GateCheck]:
+        try:
+            docx, pdf, mode = export_pair(self._project_dir)
+        except (OSError, ValueError, RuntimeError) as error:
+            docx, pdf = None, None
+            pair = GateCheck("export:pair", "Current export pair", False, str(error))
+        else:
+            pair = GateCheck(
+                "export:pair",
+                "Current export pair",
+                mode == "bound",
+                "Verified manuscript and file hashes"
+                if mode == "bound"
+                else "Legacy same-name pair. Manuscript version unverified. Re-export both formats.",
+                severity="WARNING" if mode == "legacy" else "CRITICAL",
             )
-
-        checker = self._check_docx_integrity if ext == "docx" else self._check_pdf_integrity
-        failures = []
-        for candidate in sorted(candidates):
-            passed, details = checker(candidate)
-            if passed:
-                return GateCheck(
-                    name=f"export:{ext}:integrity",
-                    description=f"Exported {ext.upper()} file integrity",
-                    passed=True,
-                    details=f"{candidate.name}: {details}",
+        checks = [pair]
+        if final:
+            checks.append(
+                GateCheck(
+                    "prereq:exports",
+                    "Selected Phase 9 pair",
+                    docx is not None and pdf is not None,
+                    pair.details,
                 )
-            failures.append(f"{candidate.name}: {details}")
+            )
+        for ext, path in (("docx", docx), ("pdf", pdf)):
+            if not final:
+                checks.append(
+                    GateCheck(
+                        f"export:{ext}",
+                        f"Selected {ext.upper()} file",
+                        path is not None,
+                        path.name if path else "No verified pair",
+                    )
+                )
+            checks.append(self._build_export_integrity_check(ext, path))
+        return checks
 
+    def _build_export_integrity_check(self, ext: str, path: Path | None) -> GateCheck:
+        """Inspect only the selected file, never a fallback from another export."""
+        checker = self._check_docx_integrity if ext == "docx" else self._check_pdf_integrity
+        passed, details = checker(path) if path else (False, "No verified pair")
         return GateCheck(
             name=f"export:{ext}:integrity",
             description=f"Exported {ext.upper()} file integrity",
-            passed=False,
-            details="; ".join(failures[:3]),
+            passed=passed,
+            details=f"{path.name}: {details}" if path else details,
         )

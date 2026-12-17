@@ -1,5 +1,17 @@
 # Architect
 
+## 文獻交接
+
+ReferenceConverter 處理兩端書目格式，reference_identity 共用 DOI 比對、Extra 解讀及衝突判斷。ReferenceManager 管理儲存、原始證據及筆記保護。Phase 2 再核對已保存的 PubMed 回傳。
+
+## 模型邊界
+
+原生模型、執行協定、可選交接分層。rde-result-v1 管呼叫與檔案識別，research-exchange/1 只驗交接快照。兩者的 revision 語義不同。[對應規則](../docs/design/dependencies-and-models.md)列明驗收與升版方式。
+
+## Phase A · 可選交換與版本邊界
+
+Domain 定義六類研究紀錄，CLI 離線檢查關聯。RDE 和 Workbench 的原生合約維持獨立。宿主可委派唯讀審查，整合者依序寫入。Pandoc MCP 於 .audit/export-pair.json 綁定主稿與兩份輸出。
+
 ## v1.5.0 · 可檢查的研究承諾
 
 專案既有 SQLite 增加具版本的 outcomes。Domain 判斷登錄項目是否已有當前證據與指定章節的段落。既有 claim 保留原格式；修訂研究計畫後須依新版重新確認主張。Phase 7 與匯出共用相同判斷。

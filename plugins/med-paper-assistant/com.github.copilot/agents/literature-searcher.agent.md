@@ -1,6 +1,5 @@
 ---
 description: 學術文獻檢索 subagent。自動執行 PubMed/多源搜尋、篩選、儲存文獻。可直接啟動，不需主 Agent 組裝 prompt。
-model: ["Claude Sonnet 4.6 (copilot)", "Claude Opus 4.6 (copilot)"]
 tools:
   - readFile
   - textSearch

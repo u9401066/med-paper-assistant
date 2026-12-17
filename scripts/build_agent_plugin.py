@@ -193,6 +193,12 @@ def _plugin_rules_markdown(manifest: dict[str, Any]) -> str:
 2. If the response includes a non-empty `workspace.binding_hint` (for example the MCP server started inside `PLUGIN_ROOT` or fell back to `PLUGIN_DATA`), call `workspace_state_action(action="bind", workspace_dir="<absolute path to the user's research folder>")` before creating or editing projects.
 3. Never store user projects inside the plugin installation directory.
 
+## Researcher control and host capabilities
+
+- A manuscript can start from existing evidence. RDE and Research Workbench independently deliver research reports. Only transfer approved material on explicit request.
+- Use one agent by default. Where supported and authorized, delegate isolated read-only tasks and record actual reviewers. The coordinating agent checks source versions and writes the shared result. Resume unfinished work sequentially.
+- Keep the mandatory multi-round pre-review. Human screening, endorsement of the exact version and submission require the responsible people. Never treat an AI score or export as their approval.
+
 ## Project Context & Dual Workflow
 
 - Before modifying drafts, references, concepts, or exports, confirm the active project with `project_action(action="current")`.

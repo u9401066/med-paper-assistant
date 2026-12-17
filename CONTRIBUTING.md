@@ -1,5 +1,9 @@
 # Contributing Guidelines 貢獻指南
 
+Read the [shared development rules and exchange contracts](docs/design/research-ecosystem.md) before changing a provider or consumer. Keep both product lines independently usable and include a focused failure case with each behavior change.
+
+跨 repo 變更請先讀[共同規範](docs/design/research-ecosystem.md)。列出受影響的提供者、消費者、輸入版本及拒收條件，附上最小測例與本次實測範圍。
+
 [English](#english) | [繁體中文](#繁體中文)
 
 ---

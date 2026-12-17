@@ -35,6 +35,8 @@
 
 ### Phase 2 — 文獻集合
 
+已驗證的 PubMed 書目還需與保存的原始回傳比對 DOI、作者清單與撤稿或更正標記。Zotero 收藏定位保持未驗證。相容性與人工核對範圍見[文獻交接](dependencies-and-models.md)。
+
 - **Code hard gate**：依 paper type 達到最低文獻數；每筆 reference 具穩定識別，且 trust provenance 沒有偽造或矛盾。
 - **Advisory**：`search-strategy.md`、`reference-selection.md` 缺失只警告。
 - **修正路徑**：補搜尋與篩選；PubMed 優先用 `save_reference_mcp`；遷移 legacy reference 或修復無法驗證的 metadata。
@@ -67,6 +69,8 @@
 <!-- phase-gate:5 -->
 
 ### Phase 5 — 分節寫作與資產
+
+- **數值來源**：另查 Results 中可辨識的 p 值、HR、RR、OR 及百分比 CI 區間。比對有資料來源的 statistics 摘要，或目前有效且綁定 Results 的引文與非方法來源摘錄。缺證據時，先核對分析，再以 `draft_action` 的 `record_claim` 和 `link_claim` 登錄並連到含完整數值的原句。此檢查只比對可辨識的指標、運算子與數值，不會重算統計、解析所有格式或判斷同值是否屬於同個母群。組別、時間窗、不同捨入方式和因果解讀仍須另核對。
 
 - **Code hard gate**：`manuscript.md` 與 Abstract、Introduction、Methods、Results、Discussion 存在；出現圖表或統計 claim 時有 data provenance；每個 required planned asset 已登記、放入指定 section、圖檔可匯出且 caption 有 review receipt；每個必需 section 在 `checkpoint.json` 有 recorded approval。
 - **Workflow contract**：執行 A-series 即時檢查與 B-series section 檢查；approval 可以來自 manual review 或按設定留下的 autopilot 審閱紀錄，不等同於一律由使用者親自核准。
@@ -108,6 +112,11 @@
 
 ### Phase 9 — 匯出
 
+- **PDF 結構**：安裝 analysis extra 的 pypdf 後，從解析結果檢查 Catalog、Pages 與頁數，支援 XeLaTeX 壓縮物件。未安裝時僅做位元組檢查，無法確認壓縮目錄時請安裝該依賴後重驗。仍須人工核對排版。
+
+- **配對**：從 `drafts/manuscript.md` 以 Pandoc MCP 依序匯出 DOCX 與 PDF，在 `.audit/export-pair.json` 綁定稿件和兩份檔案的 SHA-256。先匯哪種格式皆可；完成後再匯任一格式會開始新的一對。請由單一整合者順序執行。缺件、混版、損壞或摘要不符時重匯兩份，不從其他候選檔補齊。中斷會保留未完成狀態。
+- **舊專案**：無配對紀錄時只允許唯一一組同檔名主幹的 DOCX/PDF，並警告稿件版本未核實。這個相容路徑無法識別已刪除的配對紀錄；補匯前不得視為已驗版。此紀錄不含圖表、引用庫或簽署者驗證。
+
 - **Code hard gate**：Phase 6 scorecard、Phase 7 review、Phase 8 reference sync 均有效；`exports/` 同時有 DOCX 與 PDF；DOCX zip/XML/可見文字與 PDF header/trailer 結構 smoke 通過。
 - **修正路徑**：先修復上游稿件或引用，再重新產生損壞／缺失的 DOCX、PDF；不能只建立同副檔名空檔。
 
@@ -123,7 +132,7 @@
 
 ### Phase 11 — 最終交付確認
 
-- **Code hard gate**：Phase 9 的 DOCX/PDF 仍存在且再次通過 integrity smoke；Phase 10 gate 仍通過。
+- **Code hard gate**：Phase 9 的 DOCX/PDF 仍存在且再次通過配對核對與 integrity smoke；Phase 10 gate 仍通過。
 - **Advisory**：是否位於 Git repo、工作樹是否乾淨、最新 commit 是否含專案、remote 是否同步。
 - **重要邊界**：目前沒有額外要求 `pipeline-completed` 或 final-delivery marker；Git 也不阻擋只需要論文檔案的使用者。
 - **修正路徑**：hard failure 回到 Phase 9 或 10；Git warning 只需在使用者確實需要版本 provenance 時處理。

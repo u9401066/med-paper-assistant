@@ -10,6 +10,8 @@
 ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 
+**Researchers lead the work.** Start from literature, an existing analysis or a draft. MedPaper coordinates evidence, writing, pre-review and revision. Authors decide what to endorse and submit. RDE and Research Workbench independently deliver complete research reports. Sharing selected results is optional. See the [architecture](ARCHITECTURE.md), [contracts](docs/design/research-ecosystem.md) and [roadmap](ROADMAP.md).
+
 ## 🔬 An Auditable MCP Research Workspace for Autonomous and Human-Guided Academic Writing
 
 Core research surfaces: mdpaper 118 full / 12 compact + PubMed 41 + CGU 11 · Managed MCP integrations: 6 (adds Asset-Aware 30 + Draw.io 23 + Zotero Keeper 50) · 38 Skills · 15 Prompt Workflows

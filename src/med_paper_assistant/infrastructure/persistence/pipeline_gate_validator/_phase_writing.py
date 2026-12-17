@@ -10,6 +10,7 @@ from med_paper_assistant.infrastructure.persistence.data_artifact_tracker import
 
 from ._assets import AssetPlanMixin
 from ._io import UNREADABLE, read_json_value
+from ._result_sources import result_sources
 from ._types import GateCheck, GateResult
 
 _REQUIRED_SECTIONS = ["Abstract", "Introduction", "Methods", "Results", "Discussion"]
@@ -31,20 +32,24 @@ def _section_checks(content: str) -> list[GateCheck]:
     return checks
 
 
-def _provenance_checks(content: str, tracker: DataArtifactTracker) -> list[GateCheck]:
+def _provenance_checks(
+    content: str, tracker: DataArtifactTracker, values: GateCheck | None
+) -> list[GateCheck]:
     # If manuscript references Figure N or Table N, data-artifacts.yaml must exist
     has_fig_refs = bool(re.search(r"Figure\s+\d+", content, re.IGNORECASE))
     has_tbl_refs = bool(re.search(r"Table\s+\d+", content, re.IGNORECASE))
     has_stat_claims = bool(
         re.search(r"p\s*[<>=]\s*0\.\d+|statistically\s+significant", content, re.IGNORECASE)
     )
+    if values is not None and not (has_fig_refs or has_tbl_refs):
+        return [values]
     if not (has_fig_refs or has_tbl_refs or has_stat_claims):
         return []
 
     artifacts = tracker.get_artifacts()
     artifact_count = len(artifacts)
     da_has_data = artifact_count > 0
-    return [
+    return ([values] if values is not None else []) + [
         GateCheck(
             name="data-artifacts:provenance",
             description="Data artifacts tracked with provenance (validate_data_artifacts required)",
@@ -162,7 +167,12 @@ class WritingPhaseMixin(AssetPlanMixin):
             content = ms.read_text(encoding="utf-8")
             tracker = DataArtifactTracker(self._audit_dir, self._project_dir)
             checks.extend(_section_checks(content))
-            checks.extend(_provenance_checks(content, tracker))
+            values = result_sources(
+                self._project_dir,
+                self._get_section_content(content, "Results"),
+                tracker.get_artifacts(),
+            )
+            checks.extend(_provenance_checks(content, tracker, values))
             checks.extend(self._planned_asset_checks(content, tracker))
 
         checkpoint_path = self._audit_dir / "checkpoint.json"

@@ -165,7 +165,7 @@ Pipeline 定義「何時」→ Skill 定義「如何」→ Hook 定義「品質�
 - **Phase 6 CROSS-SECTION AUDIT**：**Workflow exit target**: Hook C/F 已處理至沒有未解決 CRITICAL（warnings 記錄但可接受）。**Code hard gate** 另驗證 quality-scorecard / hook-effectiveness 的有效資料與 data-artifact report；目前 validator 不在 Phase 6 內重跑全部 A/B/C hooks，也不單獨解析 unresolved-critical count。
 - **Phase 6.5 EVOLUTION GATE**：**Gate**: baseline snapshot 完成 → `pipeline_action(action="validate_phase", phase=65)` 必須 PASS → 進入 Phase 7
 - **Phase 8 REFERENCE SYNC**：**Code hard gate**: Phase 7 已完成 + References section 存在 + citation wikilinks 全部可解析。格式、引用數量／分布是本 workflow 與 C-series/R6 checks，不由 Phase 8 validator 額外重算。
-- **Phase 9 EXPORT**：⚠️ **Code-Enforced**: `pipeline_action(action="validate_phase", phase=9)` 對 docx 和 pdf 的檢查為 CRITICAL severity。必須同時產出 docx 和 pdf，否則 Gate 不會通過。
+- **Phase 9 EXPORT**：⚠️ **Code-Enforced**: `pipeline_action(action="validate_phase", phase=9)` 對 docx 和 pdf 的檢查為 CRITICAL severity。必須同時產出 docx 和 pdf，否則 Gate 不會通過。從 `drafts/manuscript.md` 依序匯出兩種格式，核對 `.audit/export-pair.json`。改稿或重匯單一格式時重做配對，禁止借用歷史檔案。無紀錄的舊專案僅允許唯一同名組合並警告。通過技術檢查後仍須交由作者審閱及確認，不能自動投稿。
   **Code hard gate**: `pipeline_action(action="validate_phase", phase=9)` — Phase 6–8 前置條件有效，DOCX + PDF 都存在且各自通過 integrity smoke。必要投稿文件清單是下方 submission-readiness advisory task，不是 Phase 9 validator 的額外 hard check。
 - **Phase 10 RETROSPECTIVE**：**Code hard gate**: `pipeline-run-*.md` 含 D7/D8、hook-effectiveness report、`run_meta_learning` evolution event，以及可互相核對的 v2 audit schema、D1-D9、counts/lists/provenance。Project Memory 缺失只警告。
 - **Phase 11 FINAL DELIVERY**：**Code hard gate**: `pipeline_action(action="validate_phase", phase=11)` — DOCX/PDF 再次通過 integrity smoke且 Phase 10 仍通過；目前沒有額外 completion-marker 檔案要求。Git remote/push 不作為硬性條件。
@@ -202,7 +202,7 @@ Phase 7 的 hard gate 見下方「Phase 6.5 / 7 強制規則」；Phase 5 的 se
 **最低輪數**：`min_rounds=2`（**Code-Enforced**：`AutonomousAuditLoop._determine_verdict()` 在 round < min_rounds 時強制返回 CONTINUE，不允許提前結束）。
 **Hard Gate**：每輪 MUST call `pipeline_action(action="start_review", min_rounds=2)` 開始 + `pipeline_action(action="submit_review", scores=...)` 結束。Phase 7 固定安全下限為 `min_rounds >= 2`、`quality_threshold >= 7.0`、`max_rounds <= 10`，序列化狀態或專案設定都不能降低。Loop 結束後 `pipeline_action(action="validate_phase", phase=7)` 必須 PASS：除了驗證 rounds、artifact、hash chain、R1-R6 與重算分數，只有 `quality_met` 可在自主模式解鎖 Phase 8。`max_rounds`／`stagnated`／`user_needed` 是升級條件；若人類明確接受低於門檻的結果，可信 host/UI 必須簽發 `mdpaper.review_completion_override.v3` Ed25519 receipt，綁定專案、當前稿件與 loop state。MCP/Agent 只能查詢或撤銷，不能鑄造核准。
 
-Phase 7 由單一 agent 依次審讀方法、領域解讀與文字，留下報告、作者回應與複查。流程與模板見 [審查流程](references/phase-7-review-loop.md)。
+Phase 7 預設單一 Agent 依次審讀。宿主支援且授權時可委派唯讀審查。記錄實際執行方式、報告、作者回應與複查。完成 AI 預審後交由作者確認確切版本，不自動投稿。流程與模板見 [審查流程](references/phase-7-review-loop.md)。
 
 - **Completeness Check（每輪必過）**：IF issue.id NOT IN author_response → FAIL（禁止忽略 issue）；→ 未回應的 issue 必須標記 DECLINE + 理由
 - **Stage C: 執行修正（MANDATORY — 稿件必須被修改）**：⚠️ HARD ENFORCEMENT: `pipeline_action(action="submit_review", ...)` 會比對稿件 hash。若稿件未修改 → 提交會被 REJECT。

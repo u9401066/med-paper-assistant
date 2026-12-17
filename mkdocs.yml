@@ -129,6 +129,9 @@ nav:
       - Citation tools architecture: design/citation-tools-architecture.md
   - 品質與治理:
       - 品質系統總覽: wiki/quality-and-audit.md
+      - 兩條主線與開發準則: design/research-ecosystem.md
+      - 相依、內附副本與資料模型: design/dependencies-and-models.md
+      - 生醫研究閉環的初次稽核: design/academic-loop-audit.md
       - Phase gate 設計與程式契約: design/phase-gate-contract.md
       - Article-type-aware harness: design/article-type-aware-harness.md
       - Adversarial verification: design/adversarial-verification-harness.md

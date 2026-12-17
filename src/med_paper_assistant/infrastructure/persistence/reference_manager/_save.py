@@ -2,11 +2,12 @@
 
 import hashlib
 import json
-import os
 from copy import deepcopy
 from typing import Any, Dict
 
 import structlog
+
+from med_paper_assistant.domain.services.reference_identity import conflicts, doi_key, notices
 
 logger = structlog.get_logger()
 
@@ -39,6 +40,10 @@ class SaveReferenceMixin:
         Returns:
             Status message with Foam citation key.
         """
+        return self._save_reference_article(self._agent_article(article), download_pdf=download_pdf)
+
+    @staticmethod
+    def _agent_article(article: Dict[str, Any]) -> Dict[str, Any]:
         # This public path is Agent-mediated.  Strip transport attestations so
         # callers cannot promote arbitrary metadata by adding ``verified=true``.
         untrusted_article = dict(article)
@@ -51,16 +56,14 @@ class SaveReferenceMixin:
         for field in ("retrieved_at", "source_url", "payload_hash", "provenance"):
             untrusted_article.pop(field, None)
 
-        return self._save_reference_article(
-            untrusted_article,
-            download_pdf=download_pdf,
-        )
+        return untrusted_article
 
     def _save_reference_article(
         self,
         article: Dict[str, Any],
         *,
         download_pdf: bool = False,
+        resolving_id: str | None = None,
     ) -> str:
         """Persist an article after its caller has established the trust boundary."""
         if download_pdf:
@@ -73,11 +76,6 @@ class SaveReferenceMixin:
             ref = self._converter.convert(article)
         except ValueError as e:
             return f"Error: {str(e)}"
-
-        # Check if already exists
-        ref_dir = self._reference_dir(ref.unique_id)
-        if os.path.exists(ref_dir):
-            return f"Reference {ref.unique_id} already exists."
 
         # Add pre-formatted citation strings to metadata
         ref_dict = ref.to_dict()
@@ -96,14 +94,105 @@ class SaveReferenceMixin:
         ref_dict["citation"] = self._format_citation(ref_dict)
         ref_dict["saved_at"] = __import__("datetime").datetime.now().isoformat()
 
-        persisted_dir = self._persist_reference_payload(ref_dict, log_event="save_reference")
+        try:
+            duplicate = self._check_saved_identity(ref_dict, resolving_id)
+        except ValueError as exc:
+            return f"Error: {exc}"
+        if duplicate:
+            return duplicate
 
-        # No need for separate alias file - aliases are in frontmatter
-        # Foam will recognize [[citation_key]] via the filename and aliases
+        persisted_dir = self._persist_reference_payload(ref_dict, log_event="save_reference")
 
         foam_tip = f"\n💡 Foam: Use [[{ref.citation_key}]] to link this reference."
         source_info = f" (source: {ref.source})"
-        return f"Successfully saved reference {ref.unique_id} to {persisted_dir}.{source_info}{foam_tip}"
+        return f"Successfully saved reference {ref.unique_id} to {persisted_dir}.{source_info}{foam_tip}{self._notice(ref_dict)}"
+
+    @staticmethod
+    def _notice(record: Dict[str, Any]) -> str:
+        flags = notices(record)
+        return (
+            f"\n⚠️ Publication notice: {', '.join(flags)}. Review before citation." if flags else ""
+        )
+
+    def _check_zotero_owner(self, record: Dict[str, Any], resolving_id: str | None) -> None:
+        """An item cannot silently change PMID, even when both incoming IDs changed."""
+        if not record.get("zotero_key"):
+            return
+        context = record["zotero_context"]
+        for owner in self.list_references():
+            if owner in (record["unique_id"], resolving_id):
+                continue
+            other = self.get_metadata(owner)
+            if other.get("zotero_key") != record["zotero_key"]:
+                continue
+            prior = other.get("zotero_context") or {}
+            if any(
+                prior.get(k) and context.get(k) and prior[k] != context[k]
+                for k in ("server_id", "libraryID")
+            ):
+                continue
+            raise ValueError(f"Zotero item already belongs to {owner}. Manual review required.")
+
+    def _check_saved_identity(self, record: Dict[str, Any], resolving_id: str | None) -> str:
+        """Check all supplied identifiers before creating or updating any reference."""
+        identifier = record["unique_id"]
+        directory = self._reference_dir(identifier)
+        self._check_zotero_owner(record, resolving_id)
+        doi = doi_key(record.get("doi"))
+        if doi:
+            registry = self._read_json_file(self._doi_registry_path(), {})
+            for key, owner in registry.items():
+                if doi_key(key) == doi and owner not in (identifier, resolving_id):
+                    raise ValueError(f"DOI already belongs to {owner}. Manual review required.")
+        if record.get("pmid"):
+            by_pmid = self._read_json_file(self._pmid_registry_path(), {})
+            owner = by_pmid.get(str(record["pmid"]))
+            if owner and owner not in (identifier, resolving_id):
+                raise ValueError(f"PMID already belongs to {owner}. Manual review required.")
+        if not directory.exists():
+            return ""
+        saved = self.get_metadata(identifier)
+        if not saved or saved.get("unique_id", identifier) != identifier:
+            raise ValueError("Cannot verify saved identity. Manual review required.")
+        different = conflicts(saved, record)
+        if different:
+            raise ValueError(f"Conflicting {', '.join(different)}. Manual review required.")
+
+        if saved.get("verified") and record.get("zotero_key") and not saved.get("zotero_key"):
+            # Only add the unverified locator. Never rewrite the author's Markdown.
+            saved["zotero_key"] = record["zotero_key"]
+            saved["zotero_context"] = record["zotero_context"]
+            self._write_json_file(str(directory / "metadata.json"), saved)
+            self._append_log("link_zotero", saved)
+            return f"Linked Zotero item to {identifier} (unverified link).{self._notice(saved)}"
+        if record.get("verified") and not saved.get("verified") and saved.get("zotero_key"):
+            return self._verify_zotero_reference(saved, record)
+        return f"Reference {identifier} already exists.{self._notice(saved)}"
+
+    def _check_local_note(self, saved: Dict[str, Any]) -> None:
+        if not saved.get("unique_id") or not saved.get("citation_key"):
+            raise ValueError("Missing local citation identity. Manual review required.")
+        identifier = saved["unique_id"]
+        note = self._reference_dir(identifier) / self._citation_note_filename(saved["citation_key"])
+        if not note.is_file() or note.read_text(encoding="utf-8") != self._generate_content_md(
+            saved
+        ):
+            raise ValueError("Local note has changed. Manual review required before verification.")
+
+    def _verify_zotero_reference(self, saved: Dict[str, Any], verified: Dict[str, Any]) -> str:
+        """Promote matching bibliographic fields while retaining the local workspace."""
+        self._check_local_note(saved)
+        identifier = saved["unique_id"]
+        merged = {**saved, **verified}
+        for key in ("zotero_key", "zotero_context", "citation_key", "saved_at"):
+            if key in saved:
+                merged[key] = saved[key]
+        merged["agent_notes"] = verified["agent_notes"] or saved.get("agent_notes", "")
+        merged["provenance"] = self._dedupe_provenance(
+            saved.get("provenance", []) + verified["provenance"]
+        )
+        self._persist_reference_payload(merged, log_event="verify_zotero")
+        return f"Verified existing Zotero reference {identifier}.{self._notice(merged)}"
 
     def save_reference_by_pmid(self, pmid: str) -> str:
         """

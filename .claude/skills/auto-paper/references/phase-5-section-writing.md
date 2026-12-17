@@ -32,10 +32,8 @@ FOR section IN plan.writing_order:
 
   ── Step 3: 撰寫（段落級 Brief 引導） ──
   3a. IF Methods + asset_plan 有 diagram:
-      → drawio.create_diagram → XML
-      → drawio.export_diagram → PNG/SVG
-      → project_action(action="save_diagram", project=..., content=..., rendered_content=..., rendered_format=...)
-      → draft_action(action="insert_figure", filename=..., caption=..., draft_filename=..., after_section=...)
+      → 沿用 Step 2 已驗證的圖與圖說，依 asset manifest 確認嵌入，不重複生成。
+      → 缺檔或已改版時回到 phase-5-asset-generation.md，核對可編輯來源、審圖回條與插入結果。
   3b. FOR paragraph IN brief.paragraphs:
       → 依據 paragraph.topic + key_claims + must_cite 撰寫
       → 尊重 paragraph.word_target

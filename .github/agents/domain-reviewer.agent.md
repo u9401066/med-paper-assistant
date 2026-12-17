@@ -1,6 +1,5 @@
 ---
 description: 領域專家審稿人 subagent。審查臨床/科學準確性、文獻引用品質、與現有知識的一致性。
-model: ["Gemini 3.1 Pro (Preview)"]
 tools:
   - readFile
   - textSearch
@@ -66,7 +65,7 @@ find_citing_articles(pmid="[最關鍵的引用文獻]")
 ```yaml
 ---
 reviewer: domain_expert
-model: Gemini-3.1-Pro
+model: unknown  # 僅填宿主實際回報的模型
 sections_reviewed: [introduction, discussion]
 ---
 issues:

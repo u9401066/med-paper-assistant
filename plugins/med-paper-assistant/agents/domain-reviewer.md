@@ -62,7 +62,7 @@ find_citing_articles(pmid="[最關鍵的引用文獻]")
 ```yaml
 ---
 reviewer: domain_expert
-model: Gemini-3.1-Pro
+model: unknown  # 僅填宿主實際回報的模型
 sections_reviewed: [introduction, discussion]
 ---
 issues:

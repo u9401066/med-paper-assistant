@@ -4,6 +4,7 @@ import os
 import shutil
 from typing import Any, Dict, List, Optional, Tuple
 
+from med_paper_assistant.domain.services.reference_identity import conflicts
 from med_paper_assistant.shared.path_guard import PathGuardError
 
 
@@ -26,7 +27,9 @@ class IdentityResolutionMixin:
         if verified_article is None and not pmid:
             return "Provide either verified_article metadata or a PMID."
 
-        target_id, error = self._save_canonical_identity(verified_article, pmid, agent_notes)
+        target_id, error = self._save_canonical_identity(
+            reference_id, local_metadata, verified_article, pmid, agent_notes
+        )
         if error:
             return error
 
@@ -55,7 +58,7 @@ class IdentityResolutionMixin:
         )
 
         citation_key = merged.get("citation_key", target_id)
-        return f"Resolved {reference_id} -> {target_id}. Foam link: [[{citation_key}]]"
+        return f"Resolved {reference_id} -> {target_id}. Foam link: [[{citation_key}]]{self._notice(merged)}"
 
     def _persist_merged_identity(
         self,
@@ -75,6 +78,17 @@ class IdentityResolutionMixin:
             resolved_via=resolved_via,
             merge_conflicts=merge_conflicts,
         )
+        # The old directory is retired after the merge. Rebind the local file
+        # only when its copied bytes match the recorded local content.
+        if local_metadata.get("content_hash") and not canonical_metadata.get("imported_from"):
+            source_root = self._reference_dir(target_id) / "source"
+            for path in source_root.glob("*"):
+                if (
+                    path.is_file()
+                    and self.compute_content_hash(str(path)) == local_metadata["content_hash"]
+                ):
+                    merged["imported_from"] = str(path)
+                    break
         self._persist_reference_payload(
             merged,
             log_event="identity_resolution",
@@ -95,33 +109,63 @@ class IdentityResolutionMixin:
 
         self._rebuild_index()
 
+    def _check_resolution_notes(
+        self, reference_id: str, local: Dict[str, Any], target_id: str
+    ) -> None:
+        self._check_local_note(local)
+        existing = self.get_metadata(target_id)
+        if existing and target_id != reference_id:
+            self._check_local_note(existing)
+            if (
+                local.get("zotero_key")
+                and existing.get("zotero_key")
+                and conflicts(existing, local)
+            ):
+                raise ValueError("Conflicting Zotero records. Manual review required.")
+            if existing.get("user_notes") and local.get("user_notes") not in (
+                None,
+                "",
+                existing["user_notes"],
+            ):
+                raise ValueError("Conflicting human notes. Manual review required.")
+
     def _save_canonical_identity(
         self,
+        reference_id: str,
+        local: Dict[str, Any],
         verified_article: Optional[Dict[str, Any]],
         pmid: Optional[str],
         agent_notes: str,
     ) -> Tuple[str, str]:
-        """Save the canonical reference; returns ``(target_id, error_message)``."""
-        target_id: str
+        """Only an explicit resolution can transfer the source's registry entries."""
         if verified_article is not None:
-            article = dict(verified_article)
+            article = self._agent_article(verified_article)
             if agent_notes and not article.get("agent_notes"):
                 article["agent_notes"] = agent_notes
-
-            try:
-                standardized = self._converter.convert(article)
-            except ValueError as exc:
-                return "", f"Error: {exc}"
-
-            target_id = standardized.unique_id
-            save_result = self.save_reference(article)
-            if save_result.startswith("Error:"):
-                return target_id, save_result
         else:
-            target_id = str(pmid)
-            save_result = self.save_reference_mcp(target_id, agent_notes=agent_notes)
-            if save_result.startswith("❌") or save_result.startswith("⚠️"):
-                return target_id, save_result
+            fetched, error = self._fetch_verified_article(str(pmid), agent_notes, True)
+            if fetched is None:
+                return "", error
+            article = fetched
+
+        try:
+            target = self._converter.convert(article)
+            target_id = target.unique_id
+            if pmid and str(pmid).strip() != target.pmid:
+                return "", "Error: Conflicting requested PMID. Manual review required."
+            issues = conflicts(local, target.to_dict())
+            # A local draft can have a provisional title and author list.
+            if not (local.get("pmid") or local.get("doi") or local.get("zotero_key")):
+                issues = [v for v in issues if v not in {"title", "author order", "year"}]
+            if issues:
+                return "", f"Error: Conflicting {', '.join(issues)}. Manual review required."
+            self._check_resolution_notes(reference_id, local, target_id)
+        except ValueError as exc:
+            return "", f"Error: {exc}"
+
+        result = self._save_reference_article(article, resolving_id=reference_id)
+        if result.startswith(("❌", "⚠️", "Error:")):
+            return target_id, result
         return target_id, ""
 
     def _merge_identity_metadata(
@@ -176,6 +220,10 @@ class IdentityResolutionMixin:
         ):
             if local_metadata.get(field_name) and not merged.get(field_name):
                 merged[field_name] = local_metadata[field_name]
+
+        if local_metadata.get("zotero_key") and not merged.get("zotero_key"):
+            merged["zotero_key"] = local_metadata["zotero_key"]
+            merged["zotero_context"] = local_metadata.get("zotero_context", {})
 
         merged["fulltext_ingested"] = bool(
             merged.get("fulltext_ingested") or local_metadata.get("fulltext_ingested")

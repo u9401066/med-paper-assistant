@@ -1,0 +1,56 @@
+{
+  "schema_version": "research-exchange/1",
+  "project": {
+    "id": "manuscript",
+    "kind": "project",
+    "revision": 1,
+    "producer": "med-paper-assistant",
+    "workflow": "manuscript",
+    "project_type": "systematic-review"
+  },
+  "records": [
+    {
+      "id": "E1",
+      "kind": "evidence",
+      "revision": 1,
+      "producer": "med-paper-assistant",
+      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "locator": "Synthetic report A, Table 1",
+      "level": "full_text"
+    },
+    {
+      "id": "M1",
+      "kind": "artifact",
+      "revision": 1,
+      "producer": "med-paper-assistant",
+      "category": "manuscript",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "input_ids": [
+        "E1"
+      ]
+    },
+    {
+      "id": "V1",
+      "kind": "review",
+      "revision": 1,
+      "producer": "med-paper-assistant",
+      "artifact_id": "M1",
+      "artifact_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "round": 1,
+      "reviewer": "single_agent",
+      "locator": "Results, paragraph 2",
+      "finding": "Verify overlapping study populations.",
+      "status": "open"
+    },
+    {
+      "id": "D1",
+      "kind": "decision",
+      "revision": 1,
+      "producer": "med-paper-assistant",
+      "artifact_id": "M1",
+      "artifact_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "purpose": "author_review",
+      "status": "pending"
+    }
+  ]
+}

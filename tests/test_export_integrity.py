@@ -140,3 +140,48 @@ def test_missing_exports_fail_with_stable_public_payload(tmp_path: Path) -> None
         "checks": [{"name": "file_exists", "passed": False, "details": "MISSING"}],
         "stats": {},
     }
+
+
+def test_pdf_with_compressed_catalog_and_pages(tmp_path: Path) -> None:
+    """PDF 1.5 object streams hide both names from a plain byte scan."""
+    import struct
+    import zlib
+
+    catalog = b"<< /Type /Catalog /Pages 2 0 R >> "
+    pages = b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>"
+    index = f"1 0 2 {len(catalog)} ".encode()
+    stream = zlib.compress(index + catalog + pages)
+    pdf = b"%PDF-1.5\n"
+    page_at = len(pdf)
+    pdf += b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>\nendobj\n"
+    objects_at = len(pdf)
+    pdf += (
+        (
+            f"4 0 obj\n<< /Type /ObjStm /N 2 /First {len(index)} /Filter /FlateDecode "
+            f"/Length {len(stream)} >>\nstream\n"
+        ).encode()
+        + stream
+        + b"\nendstream\nendobj\n"
+    )
+    xref_at = len(pdf)
+    entries = [
+        (0, 0, 65535),
+        (2, 4, 0),
+        (2, 4, 1),
+        (1, page_at, 0),
+        (1, objects_at, 0),
+        (1, xref_at, 0),
+    ]
+    xref = b"".join(struct.pack(">BIH", *item) for item in entries)
+    pdf += (
+        (
+            f"5 0 obj\n<< /Type /XRef /Root 1 0 R /Size 6 /W [1 4 2] /Length {len(xref)} >>\nstream\n"
+        ).encode()
+        + xref
+        + f"\nendstream\nendobj\nstartxref\n{xref_at}\n%%EOF\n".encode()
+    )
+    path = tmp_path / "compressed.pdf"
+    path.write_bytes(pdf)
+    assert b"/Catalog" not in pdf and b"/Pages" not in pdf
+    result = inspect_pdf_smoke(path)
+    assert result["passed"] and result["stats"]["pages"] == 1

@@ -72,20 +72,6 @@ class ExportPhasesMixin(ExportIntegrityMixin):
 
     def _validate_phase_9(self) -> GateResult:
         """Phase 9: Export files exist (CRITICAL — mandatory deliverables)."""
-        checks = []
-
-        for ext in ["docx", "pdf"]:
-            candidates = (
-                list(self._exports_dir.glob(f"*.{ext}")) if self._exports_dir.is_dir() else []
-            )
-            checks.append(
-                GateCheck(
-                    name=f"export:{ext}",
-                    description=f"Exported {ext.upper()} file (mandatory)",
-                    passed=len(candidates) > 0,
-                    details=f"{len(candidates)} {ext} file(s)" if candidates else "MISSING",
-                )
-            )
-            checks.append(self._build_export_integrity_check(ext, candidates))
-
-        return GateResult(phase=9, phase_name="Export", checks=checks, passed=False)
+        return GateResult(
+            phase=9, phase_name="Export", checks=self._delivery_checks(), passed=False
+        )

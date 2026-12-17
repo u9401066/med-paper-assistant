@@ -2,8 +2,63 @@
 
 ## Vision
 
-成為從文獻探索到可交付學術產出的可稽核 MCP + harness：agent 可在邊界內自主推進，人類可監控、審閱、暫停與回退。
-**支援多種研究與教學產出，透過可重現 evidence、獨立 scoring 與品質 gate 最大化可信度；不保證投稿接受或以模型自評取代專業責任。**
+建立研究者主導、可掛載於不同 Agent 的生醫論文工作區。作者拿到可核對的稿件、研究證據、修訂歷程與待決問題，保有退回、改寫和最終投稿權。[整體架構](ARCHITECTURE.md)與[共同契約及開發準則](docs/design/research-ecosystem.md)定義責任。
+
+## 開發優先序
+
+哪些交付可以獨立進行？A–E 是開發里程碑，與單篇論文的 Auto-Paper 0–11 關卡分開管理。
+
+```mermaid
+flowchart LR
+    A[A 共同契約與可靠性] --> B[B1 原始研究成稿]
+    A --> S[B2 系統性回顧與統合分析]
+    A --> C[C 人工審閱工作區]
+    A --> D[D 繪圖與插件]
+    B --> E[E 獨立評估]
+    S --> E
+    R[RDE 與 Workbench 自有發布] --> F[完整研究報告]
+    F -.使用者選擇才測試交換.-> X[跨產品相容性]
+    A -.-> X
+```
+
+### Phase A · 進行中
+
+先完成最小標準及[依賴盤點與 smoke](docs/design/dependencies-and-models.md)，再逐條修復和升版。測試分開記錄核心、選配、跨產品與真實宿主。每次升級保留舊版測例與回退方式。
+
+- [x] A1 建立責任矩陣、六種 v1 交換紀錄、JSON Schema、離線驗證與雙路線合成測例。規格由 mdpaper 提供參考實作，尚未要求其他 repo 採用。
+- [x] A2 全文與預審技能支援單 Agent，允許宿主授權的協作，移除強制指定模型。保留至少兩輪預審、逐項回應、修訂及複查。
+- [x] A3 加入 Phase 5 統計來源及 Phase 9／11 混檔反例的局部防護與回歸測試。範圍見[關卡說明](docs/design/phase-gate-contract.md)。
+- [x] A3a 核對四個 gitlink、五份鎖版封存包與技能來源。將 v1 結構及語義正反例移到[共用測例](schemas/research/conformance-v1.json)。納入宿主可直接完成示意圖的規則。
+- [x] A3b 以同一筆合成文獻驗收鎖版 PubMed 快取與 Zotero Keeper 的雙向儲存順序。核對實際載入版本、識別碼、作者順序、撤稿通知、筆記及 DOI 轉 PMID 的全文路徑。測試邊界見[相容性說明](docs/design/dependencies-and-models.md)。
+- [ ] A3c 測試 Asset-Aware 全文換版、舊定位失效與重新審查，另驗宿主生圖的缺席、拒絕及替換。
+
+- [ ] A4 將每項主要估計值連到可重算的結果 ID、組別、時間窗與分母。區分引用與自有分析，涵蓋捨入和單位換算。支援既有外部結果，不限定 RDE。
+- [ ] A5 完成交付清單的引用、圖說、方法、審查與依賴版本綁定，提供獨立的作者背書介面。變更檔案須使對應決策過期。禁止將技術通過當成投稿許可。
+- [ ] A6 在至少兩個真實宿主重播單人、授權委派、中斷與復原。各提供者分批驗證版本和退化行為。獨立另測 RDE 選配交接，不影響任何一方單獨發布。
+
+### Phase B · 兩類論文，各自可由既有材料起步
+
+- [ ] B1 原始研究先使用合成計畫及研究者交付的結果表，無 Workbench、RDE 或子 Agent 仍能生成預審稿。兩期均 8/10，耗時缺測。錯寫 9/10、宣稱等效、漏報或借用舊圖必須被指出並定位。
+- [ ] B2 系統性回顧先驗證跨庫去重、同一 study 多篇 report、全文排除理由、萃取核對、衝突裁決和 PRISMA 計數。統合分析再核對方向、多臂共用對照、異質性、敏感度、森林圖、偏差風險與 GRADE。允許有理由地停止合併。
+- [ ] 選配交接測試採核准的合成 RDE 報告。拒收缺件、錯研究及過期收據，重試不重複寫入；不得改寫來源報告或沿用其批准。
+
+### Phase C–E · 研究者體驗、工具翻新與評估
+
+- [ ] C 將證據定位、待決問題、版本差異、Reviewer 回應、共同作者確認放入工作區。每項決策列出選項、依據、影響範圍與撤銷方式。
+- [ ] D 平行推進 Draw With You，先完成獨立 MCP、保留人工編輯、本地渲染與跨宿主驗證，再切換 next-ai-draw-io，保留退場與回退方案。統計圖、流程圖、概念圖分開驗收。其餘 MCP 依[版本盤點](docs/design/academic-loop-audit.md)逐一翻新。
+- [ ] E 以可授權合成或去識別審稿案例，凍結輸入和評分規則。按稿型公布重大錯誤漏過率、誤擋率、結果交代率、人工修正時間和重啟一致性。參見[評估契約](docs/harness/evaluation-contract.md)。
+
+如何決定一次變更可以宣稱到哪裡？
+
+```mermaid
+flowchart TD
+    T[界定輸入、前提與反例] --> L[受影響的本機測例]
+    L -->|失敗| F[保留反例並修正]
+    F --> L
+    L -->|通過| I{真實宿主與目標流程已驗收？}
+    I -->|否| P[標記局部通過與待驗項]
+    I -->|是| R[記錄版本、範圍與覆核結果]
+```
 
 ### 核心價值：逐步多輪演進（Iterative Multi-Round Evolution）
 
@@ -39,40 +94,6 @@
 ```
 
 詳見：CONSTITUTION.md §25-26「核心哲學 — 逐步多輪演進」
-
----
-
-## 📊 開發優先級總覽
-
-```
-                    ┌─────────────────────────────────────────────────────────────┐
-                    │              MedPaper Assistant 發展藍圖                    │
-                    ├─────────────────────────────────────────────────────────────┤
-2026 H2 (Current)   │  MCP SDK 2-only runtime + 12-tool compact surface           │
-                    │  Content-integrity receipts + asset insertion gate          │
-                    │  Solve → persist → independent score contract               │
-                    ├─────────────────────────────────────────────────────────────┤
-Next                │  Frozen benchmark fixtures + evidence locator ledger        │
-                    │  Source-dominance, budget and degraded-path evaluation       │
-                    ├─────────────────────────────────────────────────────────────┤
-Later               │  Phase 6: Systematic Review Pipeline                        │
-                    │  ├── PRISMA Flow Tools                                      │
-                    │  ├── Risk of Bias Assessment                                │
-                    │  └── Meta-analysis Integration                              │
-                    ├─────────────────────────────────────────────────────────────┤
-Later               │  Bounded Automation Enhancement                             │
-                    │  ├── Auto-generate Full Draft from concept.md               │
-                    │  ├── Cross-section Consistency Auto-fix                     │
-                    │  ├── Smart Citation Suggestions                             │
-                    │  └── Self-Evolution Automation (L3) 🆕                      │
-                    └─────────────────────────────────────────────────────────────┘
-```
-
-> **架構方向決策（2026-01）**：選擇 **Direction C — Full VSX + Foam + Pandoc**
->
-> - VS Code Extension 升級為完整 TreeView / CodeLens / Diagnostics
-> - 保留 Foam 做文獻知識圖譜
-> - 新增 Pandoc 支援 LaTeX + Word 雙輸出
 
 ---
 

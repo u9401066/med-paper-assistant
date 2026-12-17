@@ -1,6 +1,5 @@
 ---
 description: Read-only paper reviewer mode. Reviews drafts without modifying them, producing structured review reports.
-model: ["Claude Opus 4.6 (copilot)", "GPT-5.3-Codex (copilot)"]
 tools:
   - readFile
   - textSearch

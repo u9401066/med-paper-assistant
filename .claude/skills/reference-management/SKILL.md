@@ -18,6 +18,12 @@ description: Save, inspect, format, and verify scholarly references while preser
 
 ---
 
+## Zotero 交接
+
+先用 `get_item` 讀取完整書目，確認 key、server_id、version 與 extra 中的 PMID。優先使用 `save_reference_mcp` 核對 PMID。需要保留收藏定位或直接來源不可用時，將 Keeper 的完整 get_item 結果交給 `reference_action(action="save_agent", article=...)`。定位與 Agent 提供的資料均為未驗證，不能以 PMID 或 DOI 自行宣稱已核對。
+
+若提示身分衝突、撤稿、更正、不同收藏版本或需要重寫手動編修的筆記，停止自動合併。向作者列出來源、版本與差異，保留現有檔案。不要以刪除重建、改寫人類筆記或省略識別碼來繞過。
+
 ## MCP Tools
 
 | 工具                      | 用途                        | 關鍵參數                                   |

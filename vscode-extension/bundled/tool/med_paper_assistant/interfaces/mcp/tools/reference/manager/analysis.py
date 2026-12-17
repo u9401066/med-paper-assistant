@@ -91,14 +91,13 @@ def _append_analysis_footer(lines: list[str], meta: dict, fulltext_available: bo
 
 def get_reference_for_analysis(pmid: str, project: Optional[str] = None) -> str:
     """
-    📖 Get reference content for subagent analysis (Phase 2.1).
+    📖 Get reference content for per-paper analysis (Phase 2.1).
 
     Returns structured reference data (abstract + fulltext if available)
-    for a subagent to read and produce analysis. Use this to extract
+    for an agent to read and produce analysis. Use this to extract
     material before calling save_reference_analysis().
 
-    Design: Each reference should be analyzed by a SEPARATE subagent
-    to prevent context pollution across papers.
+    Process each paper separately. Authorized hosts may delegate read-only review.
 
     Args:
         pmid: PubMed ID of saved reference
@@ -265,9 +264,9 @@ def save_reference_analysis(
     project: Optional[str] = None,
 ) -> str:
     """
-    💾 Save subagent's analysis result for a reference (Phase 2.1).
+    💾 Save the analysis result for a reference (Phase 2.1).
 
-    After a subagent reads and analyzes a reference (via get_reference_for_analysis),
+    After an agent reads and analyzes a reference (via get_reference_for_analysis),
     save the structured analysis back. This creates an analysis.json file in the
     reference directory and updates metadata.
 

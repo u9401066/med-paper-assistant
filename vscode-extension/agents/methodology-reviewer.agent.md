@@ -1,6 +1,5 @@
 ---
 description: 方法學審稿人 subagent。專注審查研究設計、統計方法、偏差控制，產出結構化審查報告。
-model: ["Claude Opus 4.6 (copilot)"]
 tools:
   - readFile
   - textSearch

@@ -13,6 +13,8 @@
   <i>核心研究面：mdpaper 118 full / 12 compact + PubMed 41 + CGU 11 · 6 個受管 MCP（加上 Asset-Aware 30 + Draw.io 23 + Zotero Keeper 50）· 38 個技能 · 15 個 Prompt 工作流</i>
 </p>
 
+**研究者主導，Agent 協作。** 可從文獻、既有分析或草稿開始，經預審與多輪修訂，由作者決定背書及投稿版本。RDE 與 Research Workbench 可獨立交付完整研究報告，轉稿由研究者選擇。詳見[架構](ARCHITECTURE.md)、[分工與契約](docs/design/research-ecosystem.md)和[路線圖](ROADMAP.md)。
+
 > 📖 [English Version](README.md)
 
 > 🤖 **[Auto-Paper：自主＋人類協作寫作指南](docs/auto-paper-guide.md)** — 13 個主線 gate checkpoint + Phase 2.1 sub-gate、79 項品質檢查、結構化 Review Loop

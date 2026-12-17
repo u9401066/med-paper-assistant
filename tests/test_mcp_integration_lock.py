@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import configparser
 import json
 import subprocess
 import sys
@@ -49,7 +50,10 @@ def test_lock_matrix_covers_every_managed_external_mcp_at_sdk2() -> None:
         assert integration["mcp_sdk_major"] == 2, name
         assert integration["mcp_requirement"].startswith("mcp>=2"), name
         assert integration["commit"].isalnum() and len(integration["commit"]) == 40, name
-        assert integration["commit"] in integration["package_source"], name
+        archive = f"{integration['repository']}/archive/{integration['commit']}.tar.gz"
+        if subdir := integration.get("package_subdirectory"):
+            archive += f"#subdirectory={subdir}"
+        assert integration["package_source"] == archive, name
         assert integration["entrypoint"], name
         assert integration["version"], name
         assert integration["surface"]["tools"] == authority["externalMcp"][name], name
@@ -61,15 +65,35 @@ def test_lock_matrix_covers_every_managed_external_mcp_at_sdk2() -> None:
 
 def test_locked_submodule_commits_versions_and_requirements_match_checkout() -> None:
     integrations = _lock()["integrations"]
-    pyprojects = {
-        "asset-aware": ROOT / "integrations/asset-aware-mcp/pyproject.toml",
-        "pubmed-search": ROOT / "integrations/pubmed-search-mcp/pyproject.toml",
-        "cgu": ROOT / "integrations/cgu/pyproject.toml",
-        "drawio": ROOT / "integrations/next-ai-draw-io/mcp-server/pyproject.toml",
+    modules = configparser.ConfigParser(interpolation=None)
+    modules.read(ROOT / ".gitmodules", encoding="utf-8")
+    urls = {
+        section["path"]: section["url"].removesuffix(".git")
+        for section in (modules[key] for key in modules.sections())
     }
+    pinned = {
+        entry["path"]: entry
+        for entry in integrations.values()
+        if entry["source_kind"] == "git-submodule"
+    }
+    assert urls == {path: entry["repository"] for path, entry in pinned.items()}
+    index = subprocess.check_output(
+        ["git", "ls-files", "--stage", "--", "integrations"], cwd=ROOT, text=True
+    )
+    gitlinks = {}
+    for line in index.splitlines():
+        if line.startswith("160000 "):
+            _, commit, stage, path = line.split(maxsplit=3)
+            assert stage == "0", path
+            gitlinks[path] = commit
+    assert gitlinks == {path: entry["commit"] for path, entry in pinned.items()}
+    for package, source in _pyproject(ROOT / "pyproject.toml")["tool"]["uv"]["sources"].items():
+        if source.get("path", "").startswith("integrations/"):
+            assert pinned[source["path"]]["package"] == package
 
-    for name, pyproject_path in pyprojects.items():
-        integration = integrations[name]
+    for name, integration in integrations.items():
+        if integration["source_kind"] != "git-submodule":
+            continue
         checkout = ROOT / integration["path"]
         checked_out_commit = subprocess.run(
             ["git", "-C", str(checkout), "rev-parse", "HEAD"],
@@ -81,7 +105,10 @@ def test_locked_submodule_commits_versions_and_requirements_match_checkout() -> 
         ).stdout.strip()
         assert checked_out_commit == integration["commit"], name
 
+        pyproject_path = checkout / integration.get("package_subdirectory", "") / "pyproject.toml"
         project = _pyproject(pyproject_path)["project"]
+        assert project["name"] == integration["package"], name
+        assert integration["entrypoint"] in project["scripts"], name
         assert project["version"] == integration["version"], name
         mcp_dependencies = [
             Requirement(dependency)

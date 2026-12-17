@@ -182,7 +182,7 @@ FOR section IN writing_order:
 
 **模擬同行審查**，產出結構化 Review Report + Author Response。
 
-4 種審稿角色：
+預設單一 Agent 逐項審讀。若宿主能力、材料範圍和研究者授權均允許，可委派唯讀任務；保留實際執行者與衝突，僅由主 Agent 整合寫入。四種審稿觀點如下。
 
 - **Methodology Expert**：研究設計、統計方法、可再現性
 - **Domain Specialist**：文獻引用、領域 gap、臨床意義
@@ -219,7 +219,7 @@ FOR section IN writing_order:
 **技能**：`word-export`
 
 1. 選擇 Word 模板（匹配期刊）
-2. 匯出 Word 與 PDF 文件
+2. 匯出 Word 與 PDF 文件。從 `drafts/manuscript.md` 依序匯出兩種格式，核對 `.audit/export-pair.json`。改稿或重匯單一格式時重做配對，禁止借用歷史檔案。無紀錄的舊專案僅允許唯一同名組合並警告。通過技術檢查後仍須交由作者審閱及確認，不能自動投稿。
 3. 產生必要投稿文件（cover letter、author contributions 等）
 4. 執行 `inspect_export(action="docx_smoke")` 檢查 DOCX zip/XML 結構、段落與可見文字
 5. 驗證投稿清單完成

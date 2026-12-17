@@ -55,7 +55,7 @@ draft_action(action="list_assets") → 圖表清單
 ```yaml
 ---
 reviewer: statistics
-model: GPT-5.3-Codex
+model: unknown  # 僅填宿主實際回報的模型
 sections_reviewed: [methods, results]
 ---
 issues:

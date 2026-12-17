@@ -1,6 +1,5 @@
 ---
 description: 自我進化引擎 subagent。執行 Phase 10 Meta-Learning（D1-D9）分析，產出結構化改進建議回報主 Agent。本身不修改任何檔案。
-model: ["Claude Opus 4.6 (copilot)"]
 tools:
   - readFile
   - textSearch

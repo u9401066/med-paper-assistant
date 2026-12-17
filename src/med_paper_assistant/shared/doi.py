@@ -31,11 +31,12 @@ _DOI_PREFIXES = (
 )
 
 
-def normalize_doi(raw: str) -> str:
+def normalize_doi(raw: str, *, from_prose: bool = True) -> str:
     """Strip URL/scheme wrappers and surrounding noise from a DOI string.
 
     Returns the bare DOI (for example ``10.1001/jama.2020.1585``). The suffix
-    case is preserved because DOI suffixes are technically case-sensitive.
+    case is preserved. Structured identifier fields may end in significant
+    punctuation, so disable prose cleanup when matching registry keys.
     """
     if not raw:
         return ""
@@ -48,7 +49,8 @@ def normalize_doi(raw: str) -> str:
             break
 
     # Strip trailing punctuation that often leaks from prose / citation strings.
-    value = value.rstrip(" .,;)]>")
+    if from_prose:
+        value = value.rstrip(" .,;)]>")
     return value
 
 

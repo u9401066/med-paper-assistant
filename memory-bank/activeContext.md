@@ -1,5 +1,21 @@
 # Active Context
 
+## Phase A3b · 文獻交接
+
+雙路徑已用鎖版提供者與合成資料重播。下一步以同一 PMID 的兩個 PDF 版本驗證 Asset-Aware 定位與分析失效。線上查詢、Zotero 真實館藏及其自行抓取 PubMed 的路徑未驗。
+
+## Phase A · 依賴與資料模型
+
+依[相依盤點](../docs/design/dependencies-and-models.md)先核對 PubMed 直接與 Zotero 間接匯入的來源和結果。保留兩條產品線獨立發版。示意圖可走合規宿主，資料圖、流程圖與審圖各有驗收。
+
+## Phase A · 兩條獨立主線
+
+mdpaper 從既有證據到預審稿；RDE 與 Workbench 完成獨立報告。詳見[共同契約](../docs/design/research-ecosystem.md)。下一步驗證結果身份、完整依賴、人工確認與跨宿主復原。
+
+## 跨 repo 自動成稿稽核
+
+以 mdpaper 的可追溯成稿為驗收目標。比對 Research Data Explorer 的交接包、論文中的數值主張與交付檔案，並將 Draw With You 的替換設計分開驗收。詳見[整合規劃](../docs/design/academic-loop-audit.md)。
+
 ## v1.5.0 · 發布驗證
 
 中英 README 與 GitHub About 使用研究問題到可核對成稿的定位。已驗證同一段計畫文字改標為資料仍無法取得結果信用，並區分同檔內獨立觀察。例行推送採一次 master push 和正式 tag 觸發。

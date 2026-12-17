@@ -124,16 +124,25 @@ def inspect_pdf_smoke(pdf_path: str | Path) -> dict[str, Any]:
     add_check("pdf_trailer", b"%%EOF" in data[-2048:])
     add_check("startxref", b"startxref" in data[-4096:])
     add_check("objects", b" obj" in data and b"endobj" in data)
-    add_check("catalog", b"/Catalog" in data)
-    add_check("pages_tree", b"/Pages" in data)
 
     try:
         from pypdf import PdfReader  # type: ignore[import-untyped]
+        from pypdf.generic import DictionaryObject
     except ModuleNotFoundError:
+        add_check("catalog", b"/Catalog" in data)
+        add_check("pages_tree", b"/Pages" in data)
         result["stats"]["pages"] = "not_checked"
     else:
         try:
             reader = PdfReader(BytesIO(data), strict=False)
+            # XeLaTeX can store both dictionaries inside compressed PDF object streams.
+            root = reader.trailer["/Root"]
+            catalog = isinstance(root, DictionaryObject) and root.get("/Type") == "/Catalog"
+            add_check("catalog", catalog)
+            pages = root["/Pages"] if isinstance(root, DictionaryObject) else None
+            add_check(
+                "pages_tree", isinstance(pages, DictionaryObject) and pages.get("/Type") == "/Pages"
+            )
             page_count = len(reader.pages)
         except Exception as exc:
             add_check("pdf_parse", False, str(exc))

@@ -1,4 +1,22 @@
-# Progress (Updated: 2026-12-03)
+# Progress (Updated: 2026-12-17)
+
+## Phase A3b · 來源與身分
+
+已用 compact stdio、PubMed 本機 HTTP 快取和隔離安裝的 Zotero Keeper get_item 重播兩種匯入順序。同一份快取的原始回應摘要一致。衝突、人工編修與撤稿警示列入回歸。實跑方式見[相依與資料模型](../docs/design/dependencies-and-models.md)。
+
+## Phase A · 啟動與交付基準
+
+已核對 4 個 gitlink、5 個鎖版 archive、10 份技能、21 個跨語言結構與語義案例。核心與各產品測試見[執行範圍](../docs/design/dependencies-and-models.md)。RDE 嚴格合成回歸報告與重啟成功。未執行真實文獻庫寫入、宿主生圖交稿或跨產品轉稿。
+
+## Phase A · 共同規格與局部防護
+
+已建立離線 v1 規格、雙路線合成測例、全文與預審的依能力分工，以及 Phase 5 和 9／11 回歸。初次核對 Workbench 與 RDE 的目錄及封存樣例，未在兩端部署轉稿。
+
+選測 249 項通過。以隔離的合成專案透過 compact MCP 呼叫 Pandoc 實際輸出 DOCX 及 PDF，Phase 9、11 均核對到指定檔案。發現 XeLaTeX 壓縮物件使純文字掃描誤判，已改查解析後目錄與頁樹。這是匯出驗收，未進行人類背書或跨宿主實測。
+
+## 跨 repo 自動成稿稽核（修正前基準）
+
+已盤點九個 repo，重現 Phase 5 的數值來源缺口與 Phase 9／11 的交付版本缺口。[稽核與驗收方案](../docs/design/academic-loop-audit.md)已列出對照實驗。尚未修改關卡、接入 RDE 或替換繪圖提供者。
 
 ## v1.5.0 · 回查來源重疊
 

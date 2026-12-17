@@ -22,7 +22,7 @@
 
 **Skill**: `word-export`
 
-⚠️ **Code-Enforced**: `pipeline_action(action="validate_phase", phase=9)` 對 docx 和 pdf 的檢查為 CRITICAL severity。必須同時產出 docx 和 pdf，否則 Gate 不會通過。
+⚠️ **Code-Enforced**: `pipeline_action(action="validate_phase", phase=9)` 對 docx 和 pdf 的檢查為 CRITICAL severity。必須同時產出 docx 和 pdf，否則 Gate 不會通過。從 `drafts/manuscript.md` 依序匯出兩種格式，核對 `.audit/export-pair.json`。改稿或重匯單一格式時重做配對，禁止借用歷史檔案。無紀錄的舊專案僅允許唯一同名組合並警告。通過技術檢查後仍須交由作者審閱及確認，不能自動投稿。
 
 Facade 入口仍是 `export_document(action="docx")` / `export_document(action="pdf")`；正式呼叫時必填 `draft_filename` 與 `output_filename`。
 

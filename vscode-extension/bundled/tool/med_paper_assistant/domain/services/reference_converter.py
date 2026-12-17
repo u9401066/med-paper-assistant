@@ -10,6 +10,11 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from med_paper_assistant.domain.entities.reference import has_verified_pubmed_provenance
+from med_paper_assistant.domain.services.reference_identity import (
+    doi_key,
+    publication_types,
+    zotero_fields,
+)
 from med_paper_assistant.shared.doi import normalize_doi_for_filename
 
 
@@ -32,6 +37,8 @@ class StandardizedReference:
     doi: Optional[str] = None
     zotero_key: Optional[str] = None
     pmc_id: Optional[str] = None
+    zotero_context: Optional[Dict[str, Any]] = None
+    publication_types: Optional[List[str]] = None
 
     # 書目資訊
     title: str = ""
@@ -106,6 +113,8 @@ class StandardizedReference:
             "doi": self.doi,
             "zotero_key": self.zotero_key,
             "pmc_id": self.pmc_id,
+            "publication_types": self.publication_types or [],
+            "zotero_context": self.zotero_context or {},
             "title": self.title,
             "authors": self.authors,
             "authors_full": self.authors_full,
@@ -138,25 +147,22 @@ class ReferenceConverter:
     """
 
     def convert(self, article: Dict[str, Any]) -> StandardizedReference:
-        """
-        Convert any article metadata to standardized format.
-
-        Auto-detects source based on available fields.
-
-        Args:
-            article: Article metadata from any source.
-
-        Returns:
-            StandardizedReference with normalized fields.
-
-        Raises:
-            ValueError: If no valid identifier found.
-        """
-        # Detect source
+        """Select the provider by payload shape, independently of PMID identity."""
+        for field in ("doi", "DOI"):
+            if article.get(field) and not isinstance(article[field], str):
+                raise ValueError("DOI must be text.")
+        if (
+            article.get("doi")
+            and article.get("DOI")
+            and doi_key(article["doi"]) != doi_key(article["DOI"])
+        ):
+            raise ValueError("Conflicting DOI fields. Review the item.")
+        if (article.get("zotero_key") or article.get("key")) and not has_verified_pubmed_provenance(
+            article
+        ):
+            return self._from_zotero(article)
         if article.get("pmid"):
             return self._from_pubmed(article)
-        elif article.get("zotero_key") or article.get("key"):
-            return self._from_zotero(article)
         elif article.get("doi") or article.get("DOI"):
             return self._from_doi_only(article)
         else:
@@ -196,7 +202,10 @@ class ReferenceConverter:
             citation_key=citation_key,
             source="pubmed",
             pmid=pmid,
-            doi=article.get("doi"),
+            doi=article.get("doi") or article.get("DOI"),
+            publication_types=publication_types(
+                article.get("publication_types") or article.get("publication_type")
+            ),
             pmc_id=article.get("pmc_id") or article.get("pmc"),
             title=article.get("title", ""),
             authors=article.get("authors", []),
@@ -215,45 +224,40 @@ class ReferenceConverter:
         )
 
     def _from_zotero(self, article: Dict[str, Any]) -> StandardizedReference:
-        """
-        Convert Zotero format to standard format.
-
-        Zotero format differences:
-        - key (not zotero_key)
-        - creators (not authors)
-        - date (not year)
-        - publicationTitle (not journal)
-        - DOI (uppercase)
-        - abstractNote (not abstract)
-        """
+        """Keep the Zotero locator even when PMID determines the storage ID."""
         zotero_key = article.get("zotero_key") or article.get("key", "")
 
-        # Extract year from date (Zotero format: "2023-05-01" or "2023")
-        date = article.get("date", "")
+        date = article.get("date") or article.get("year", "")
         year = self._extract_year(date)
 
-        # Convert creators to authors
-        authors, authors_full = self._convert_zotero_creators(article.get("creators", []))
+        creators = article.get("creators") or []
+        if not isinstance(creators, list) or not all(isinstance(c, dict) for c in creators):
+            raise ValueError("Invalid Zotero creator list.")
+        if article.get("itemType") in {"note", "attachment", "annotation"}:
+            raise ValueError("Choose the bibliographic parent of this Zotero item.")
+        if not str(article.get("title") or "").strip():
+            raise ValueError("Missing Zotero title. Review the item.")
+        authors, authors_full = self._convert_zotero_creators(creators)
         author = authors_full[0].get("last_name", "") if authors_full else ""
 
-        # Generate unique ID and citation key
-        # Prefer PMID if available (Zotero might have it in extra field)
-        pmid = self._extract_pmid_from_zotero(article)
-
-        if pmid:
-            unique_id = pmid
-            citation_key = self._generate_citation_key(author, year, pmid)
-            source = "pubmed"  # Has PMID, treat as PubMed source
-        else:
-            unique_id = f"zot_{zotero_key}"
-            citation_key = self._generate_citation_key(author, year, unique_id)
-            source = "zotero"
-
+        if not isinstance(zotero_key, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", zotero_key):
+            raise ValueError("Invalid Zotero item key.")
+        if article.get("key") and article["key"] != zotero_key:
+            raise ValueError("Conflicting Zotero keys.")
+        fields = zotero_fields(article)
+        unique_id = fields["pmid"] or f"zot_{zotero_key}"
+        context = {
+            k: article[k]
+            for k in ("server_id", "version_scope", "version", "libraryID")
+            if isinstance(article.get(k), (str, int))
+        }
+        context["trust_level"] = "agent"
         return StandardizedReference(
             unique_id=unique_id,
-            citation_key=citation_key,
-            source=source,
-            pmid=pmid,
+            citation_key=self._generate_citation_key(author, year, unique_id),
+            source="zotero",
+            zotero_context=context,
+            **fields,
             doi=article.get("DOI") or article.get("doi"),
             zotero_key=zotero_key,
             title=article.get("title", ""),
@@ -266,7 +270,6 @@ class ReferenceConverter:
             issue=article.get("issue", ""),
             pages=article.get("pages", ""),
             abstract=article.get("abstractNote") or article.get("abstract", ""),
-            keywords=article.get("tags", []),
             source_metadata=article,
             **self._extract_trust_metadata(article),
         )
@@ -347,12 +350,12 @@ class ReferenceConverter:
             if creator.get("creatorType") != "author":
                 continue
 
-            last_name = creator.get("lastName", "")
-            first_name = creator.get("firstName", "")
+            last_name = str(creator.get("lastName") or "")
+            first_name = str(creator.get("firstName") or "")
 
             # Handle "name" field (single name string)
             if not last_name and creator.get("name"):
-                parts = creator["name"].split()
+                parts = str(creator["name"]).split()
                 last_name = parts[0] if parts else ""
                 first_name = " ".join(parts[1:]) if len(parts) > 1 else ""
 
@@ -369,19 +372,6 @@ class ReferenceConverter:
             )
 
         return authors, authors_full
-
-    def _extract_pmid_from_zotero(self, article: Dict[str, Any]) -> Optional[str]:
-        """
-        Extract PMID from Zotero item if available.
-
-        Zotero stores PMID in the 'extra' field as "PMID: 12345678"
-        """
-        extra = article.get("extra", "")
-        if not extra:
-            return None
-
-        match = re.search(r"PMID:\s*(\d+)", extra, re.IGNORECASE)
-        return match.group(1) if match else None
 
     def _generate_citation_key(self, author: str, year: str, unique_id: str) -> str:
         """Generate Foam-friendly citation key."""

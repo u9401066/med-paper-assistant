@@ -13,6 +13,8 @@ from typing import Any, Optional
 
 from mcp.server import MCPServer
 
+from med_paper_assistant.infrastructure.persistence.export_pair import record_export
+
 from .._shared import (
     ensure_project_context,
     get_optional_tool_decorator,
@@ -82,7 +84,6 @@ def _export_docx(
 
     try:
         pipeline, pm = _get_pipeline()
-
         draft = _find_draft(pm, draft_filename)
         if draft.error:
             return draft.error
@@ -102,13 +103,14 @@ def _export_docx(
 
         output_path = _export_output_path(draft, output_filename, ".docx")
 
-        result = pipeline.export_docx(
-            draft_path=draft.path,
-            output_path=output_path,
-            csl_style=csl_file,
-            reference_doc=reference_doc_file,
-            metadata=_project_metadata(pm, with_date=True),
-        )
+        with record_export(Path(draft.path), Path(output_path)):
+            result = pipeline.export_docx(
+                draft_path=draft.path,
+                output_path=output_path,
+                csl_style=csl_file,
+                reference_doc=reference_doc_file,
+                metadata=_project_metadata(pm, with_date=True),
+            )
 
         output = _export_report("✅ **Document exported successfully**\n\n", result, csl_style)
         log_tool_result("export_docx", output_path, success=True)
@@ -133,7 +135,6 @@ def _export_pdf(
 
     try:
         pipeline, pm = _get_pipeline()
-
         draft = _find_draft(pm, draft_filename)
         if draft.error:
             return draft.error
@@ -151,12 +152,13 @@ def _export_pdf(
 
         output_path = _export_output_path(draft, output_filename, ".pdf")
 
-        result = pipeline.export_pdf(
-            draft_path=draft.path,
-            output_path=output_path,
-            csl_style=csl_file,
-            metadata=_project_metadata(pm, with_date=False),
-        )
+        with record_export(Path(draft.path), Path(output_path)):
+            result = pipeline.export_pdf(
+                draft_path=draft.path,
+                output_path=output_path,
+                csl_style=csl_file,
+                metadata=_project_metadata(pm, with_date=False),
+            )
 
         output = _export_report("✅ **PDF exported successfully**\n\n", result, csl_style)
         log_tool_result("export_pdf", output_path, success=True)

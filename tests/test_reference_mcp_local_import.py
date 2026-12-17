@@ -29,13 +29,15 @@ def _tool_text(result) -> str:
 
 
 @asynccontextmanager
-async def open_mcp_session(base_dir: Path) -> AsyncIterator[ClientSession]:
+async def open_mcp_session(
+    base_dir: Path, *, surface: str = "full"
+) -> AsyncIterator[ClientSession]:
     env = os.environ.copy()
     existing = env.get("PYTHONPATH")
     src_path = str(ROOT / "src")
     env["PYTHONPATH"] = src_path if not existing else os.pathsep.join([src_path, existing])
     env["MEDPAPER_BASE_DIR"] = str(base_dir)
-    env["MEDPAPER_TOOL_SURFACE"] = "full"
+    env["MEDPAPER_TOOL_SURFACE"] = surface
 
     params = StdioServerParameters(
         command=sys.executable,

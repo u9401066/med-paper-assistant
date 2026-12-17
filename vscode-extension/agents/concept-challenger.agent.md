@@ -1,6 +1,5 @@
 ---
 description: 研究概念挑戰者 subagent。扮演 Devil's Advocate 角色，犀利質疑創新性與方法學可行性，提供建設性的強化建議。
-model: ["Claude Opus 4.6 (copilot)"]
 tools:
   - readFile
   - textSearch

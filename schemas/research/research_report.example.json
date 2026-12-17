@@ -1,0 +1,69 @@
+{
+  "schema_version": "research-exchange/1",
+  "project": {
+    "id": "research_report",
+    "kind": "project",
+    "revision": 1,
+    "producer": "research-data-explorer",
+    "workflow": "research_report",
+    "project_type": "descriptive"
+  },
+  "records": [
+    {
+      "id": "E1",
+      "kind": "evidence",
+      "revision": 1,
+      "producer": "research-data-explorer",
+      "source_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "locator": "Synthetic task counts, period 1",
+      "level": "observed"
+    },
+    {
+      "id": "A1",
+      "kind": "analysis",
+      "revision": 1,
+      "producer": "research-data-explorer",
+      "evidence_ids": [
+        "E1"
+      ],
+      "outcome_id": "completion",
+      "population_id": "period1",
+      "method": "completed / attempted",
+      "run_id": "example01",
+      "receipt_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "execution": "recorded",
+      "status": "estimated",
+      "estimate": 0.8,
+      "unit": "proportion"
+    },
+    {
+      "id": "A2",
+      "kind": "analysis",
+      "revision": 1,
+      "producer": "research-data-explorer",
+      "evidence_ids": [
+        "E1"
+      ],
+      "outcome_id": "time",
+      "population_id": "period1",
+      "method": "mean duration",
+      "run_id": "example01",
+      "receipt_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "execution": "recorded",
+      "status": "unavailable",
+      "reason": "No durations recorded."
+    },
+    {
+      "id": "R1",
+      "kind": "artifact",
+      "revision": 1,
+      "producer": "research-data-explorer",
+      "category": "report",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "input_ids": [
+        "A1",
+        "A2"
+      ]
+    }
+  ]
+}

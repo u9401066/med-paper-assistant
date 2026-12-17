@@ -15,7 +15,7 @@
 
 **核心原則**: 引用文獻前必須閱讀全文並完成結構化分析。僅依據 abstract/metadata 不足以支撐 Methods/Results/Discussion 的引用。
 
-**Context Isolation**: 每篇論文由獨立 subagent 閱讀分析，避免 20+ 篇全文汙染主 agent context。
+**逐篇核對**：各篇獨立記錄來源版本、全文可用性與結論範圍。
 
 流程：
 
@@ -32,14 +32,10 @@
      c. IF 全文不可取得：
    - 記錄原因：metadata.json 加入 `fulltext_ingested: false`, `fulltext_unavailable_reason: "..."`
    - ⚠️ 此文獻在寫作時僅能引用其 abstract 中的結論性資訊，不可引用具體方法或數據
-3. **Subagent 閱讀分析（CRITICAL — 每篇一個 subagent）**：
-   a. 主 Agent 呼叫 `get_reference_for_analysis(pmid)` → 取得結構化全文包（≤30K 字元）
-   b. 用 `runSubagent` 啟動獨立 subagent，prompt 包含：
-   - 全文內容（步驟 a 的結果）
-   - 分析指令：摘要、方法學評估、關鍵發現、限制、可用於文章哪些章節
-   - 要求 subagent 呼叫 `save_reference_analysis(pmid, summary, methodology, key_findings, limitations, usage_sections, relevance_score)`
-     c. Subagent 完成後，`analysis.json` 已寫入 reference 目錄，`metadata.json` 標記 `analysis_completed: true`
-     d. 主 Agent 後續寫作時只使用 `analysis_summary`，不再重讀全文 → **零 context 汙染**
+3. **逐篇分析**。單一 Agent 依序完成並保存每篇結果。宿主支援且使用者授權委派時，可將不同 PMID 的唯讀材料分給隔離的 subagent。能力未知、委派失敗或逾時時，主 Agent 接續未完成項，不重複入帳。
+   - 主 Agent 以 `reference_action(action="analysis_get", pmid=...)` 取得允許使用的內容。僅有摘要時標示限制，禁止推定全文結論。
+   - 記錄 PMID、來源版本、實際執行者、摘要、方法學評估、關鍵結果、限制、證據位置及可引用章節。未能定位時回查原文。
+   - 主 Agent 比對來源版本，拒收過期結果。只由主 Agent 以 `reference_action(action="analysis_save", ...)` 保存並核對分析收據。保留分歧供研究者裁決。Phase 2.1 與 C10 的要求不因執行方式改變。
 4. 產出 `references/fulltext-ingestion-status.md`：
 
 | PMID | 標題 | 全文狀態 | Asset-Aware | 分析狀態 | 可用章節 | 備註  |

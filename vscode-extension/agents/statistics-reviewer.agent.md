@@ -1,6 +1,5 @@
 ---
 description: 統計方法審稿人 subagent。專注審查資料分析策略、統計檢定、效果量報告、多重比較校正。
-model: ["GPT-5.3-Codex (copilot)"]
 tools:
   - readFile
   - textSearch
@@ -58,7 +57,7 @@ draft_action(action="list_assets") → 圖表清單
 ```yaml
 ---
 reviewer: statistics
-model: GPT-5.3-Codex
+model: unknown  # 僅填宿主實際回報的模型
 sections_reviewed: [methods, results]
 ---
 issues:

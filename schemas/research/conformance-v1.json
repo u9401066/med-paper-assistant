@@ -1,0 +1,23 @@
+[
+  {"name": "report", "workflow": "research_report", "set": {}, "expect": "accept"},
+  {"name": "unknown-field", "workflow": "research_report", "record": "E1", "set": {"unexpected_raw_data": "not permitted"}, "expect": "reject_schema"},
+  {"name": "bad-hash", "workflow": "research_report", "record": "E1", "set": {"source_sha256": "bad"}, "expect": "reject_schema"},
+  {"name": "protocol-as-observation", "workflow": "research_report", "record": "E1", "set": {"level": "protocol"}, "expect": "reject_semantics"},
+  {"name": "missing-estimate", "workflow": "research_report", "record": "A1", "set": {"estimate": null}, "expect": "reject_semantics"},
+  {"name": "future-input", "workflow": "research_report", "record": "A1", "set": {"evidence_ids": ["R1"]}, "expect": "reject_semantics"},
+  {"name": "duplicate-id", "workflow": "research_report", "record": "A1", "set": {"id": "E1"}, "expect": "reject_semantics"},
+  {"name": "numeric-string", "workflow": "research_report", "record": "A1", "set": {"estimate": "0.8"}, "expect": "reject_schema"},
+  {"name": "missing-as-zero", "workflow": "research_report", "record": "A2", "set": {"estimate": 0}, "expect": "reject_semantics"},
+  {"name": "empty-reason", "workflow": "research_report", "record": "A2", "set": {"reason": " "}, "expect": "reject_schema"},
+  {"name": "unknown-input", "workflow": "research_report", "record": "R1", "set": {"input_ids": ["missing"]}, "expect": "reject_semantics"},
+  {"name": "zero-estimate", "workflow": "research_report", "record": "A1", "set": {"estimate": 0}, "expect": "accept"},
+  {"name": "missing-unit", "workflow": "research_report", "record": "A1", "set": {"unit": null}, "expect": "reject_semantics"},
+  {"name": "manuscript", "workflow": "manuscript", "set": {}, "expect": "accept"},
+  {"name": "stale-review", "workflow": "manuscript", "record": "M1", "set": {"sha256": "7777777777777777777777777777777777777777777777777777777777777777"}, "expect": "reject_semantics"},
+  {"name": "round-zero", "workflow": "manuscript", "record": "V1", "set": {"round": 0}, "expect": "reject_schema"},
+  {"name": "wrong-target", "workflow": "manuscript", "record": "V1", "set": {"artifact_id": "E1"}, "expect": "reject_semantics"},
+  {"name": "stale-decision", "workflow": "manuscript", "record": "D1", "set": {"artifact_sha256": "7777777777777777777777777777777777777777777777777777777777777777"}, "expect": "reject_semantics"},
+  {"name": "missing-receipt", "workflow": "manuscript", "record": "D1", "set": {"status": "accepted"}, "expect": "reject_semantics"},
+  {"name": "premature-receipt", "workflow": "manuscript", "record": "D1", "set": {"receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888"}, "expect": "reject_semantics"},
+  {"name": "future-version", "workflow": "manuscript", "set": {"schema_version": "future"}, "expect": "reject_schema"}
+]

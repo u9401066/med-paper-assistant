@@ -54,15 +54,27 @@ def _validate_article(article: Union[dict, str]) -> Union[dict, str]:
         )
         return error_msg
 
-    if not article.get("pmid"):
+    return _bibliographic_item(article)
+
+
+def _bibliographic_item(article: dict) -> Union[dict, str]:
+    if "found" in article and "item" in article:
+        item = article["item"]
+        if article["found"] is not True or not isinstance(item, dict) or not item.get("key"):
+            return "❌ Expected a successful Zotero get_item response."
+        if article.get("server_id") and item.get("server_id") != article["server_id"]:
+            return "❌ Zotero server identity mismatch."
+        article = item
+
+    if not (article.get("pmid") or article.get("zotero_key") or article.get("key")):
         error_msg = (
-            "❌ Article metadata must contain 'pmid' field.\n\n"
+            "❌ Article metadata must contain 'pmid' or a Zotero item key.\n\n"
             "Ensure you're using metadata from pubmed-search MCP's "
             "`fetch_article_details()` or `unified_search()` tools."
         )
         log_agent_misuse(
             "save_reference",
-            "article with pmid field",
+            "article with PMID or Zotero item key",
             {"article_keys": list(article.keys())},
             error_msg,
         )
@@ -79,12 +91,12 @@ def save_reference(article: Union[dict, str], project: Optional[str] = None) -> 
     Only use as fallback when pubmed-search API is unavailable.
 
     Args:
-        article: Article metadata dict with 'pmid' field (from pubmed-search)
+        article: PubMed metadata or a Zotero Keeper get_item result (unverified)
         project: Project slug (default: current)
     """
     ref_manager = REFERENCE.get().ref_manager
     # Log tool call with deprecation warning
-    log_tool_call("save_reference", {"article": article, "project": project})
+    log_tool_call("save_reference", {"project": project})
 
     project_error = project_context_error(project)
     if project_error:
